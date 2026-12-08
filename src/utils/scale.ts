@@ -23,7 +23,8 @@ export function calculateNiceScale(
 	const roundedMax = Math.ceil(maxValue / magnitude) * magnitude;
 	return {
 		min: minBase,
-		max: roundedMax || 100,
+		// A flat dataset still needs a positive scale span above its baseline.
+		max: range === 0 ? minBase + 100 : roundedMax || 100,
 		intervals: options?.intervals ?? 5,
 		formatter: (v: number) => v.toString(),
 	};
