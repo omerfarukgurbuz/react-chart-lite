@@ -16,6 +16,21 @@ describe('scale utils', () => {
     expect(s.max).toBe(100);
   });
 
+  it('keeps a positive scale span for flat data at a non-zero baseline', () => {
+    const s = calculateNiceScale([10, 10], undefined, { minBase: 10 });
+    expect(s.min).toBe(10);
+    expect(s.max).toBe(110);
+    const lines = getGridLines(s);
+    expect(lines[0].position).toBe(0);
+    expect(lines.at(-1)?.position).toBe(100);
+  });
+
+  it('keeps a positive scale span for values below a negative baseline', () => {
+    const s = calculateNiceScale([-110, -120], undefined, { minBase: -100 });
+    expect(s.min).toBe(-100);
+    expect(s.max).toBe(0);
+  });
+
   it('calculateNiceScale handles large datasets without exceeding the argument limit', () => {
     const values = Array<number>(250_000).fill(3);
     values[125_000] = 17;
