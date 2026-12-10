@@ -60,9 +60,10 @@ function PieChart({
       const start = currentAngle + gap / 2;
       const end = currentAngle + angle - gap / 2;
       currentAngle += angle;
-      return { datum: d, start, end, fraction };
+      const path = buildArcPath(cx, cy, outerR, innerR, start, end);
+      return { datum: d, start, end, fraction, path };
     });
-  }, [data, safeTotal, gap]);
+  }, [data, safeTotal, gap, cx, cy, outerR, innerR]);
 
   // Legend map for O(1) lookups
   const legendMap = useMemo(() => {
@@ -122,6 +123,7 @@ function PieChart({
           >
             <g>
               {slices.map((s, idx) => {
+                if (!s.path) return null;
                 const legend = legendMap.get(s.datum.legendId);
                 const fill = legend?.color || '#999999';
                 const label = legend?.label || s.datum.legendId;
@@ -131,7 +133,7 @@ function PieChart({
                 return (
                   <path
                     key={idx}
-                    d={buildArcPath(cx, cy, outerR, innerR, s.start, s.end)}
+                    d={s.path}
                     fill={fill}
                     aria-label={`${label}: ${(s.fraction * 100).toFixed(1)}%`}
                     className={classNames(
@@ -154,6 +156,7 @@ function PieChart({
             {showLabels && (
               <g>
                 {slices.map((s, idx) => {
+                  if (!s.path) return null;
                   const legend = legendMap.get(s.datum.legendId);
                   const legendLabel = legend?.label || s.datum.legendId;
                   const mid = (s.start + s.end) / 2;
