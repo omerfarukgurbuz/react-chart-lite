@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- Redesign the README, split out the API reference, and add reproducible browser screenshots.
+- Fix grid border-side styling in plain CSS environments and increase the vertical tick label width.
+
 ### Fixed
 - Include visible line-series values in automatic vertical bar chart scales and hide inactive line legends.
 - Do not render invisible pie slices or their labels and focus targets.
