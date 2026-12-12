@@ -1,7 +1,6 @@
 import React from 'react';
 import type { TooltipApi, TooltipState } from './useTooltip.types';
 
-
 export function useTooltip(options: { enabled: boolean }): TooltipApi {
 	const [state, setState] = React.useState<TooltipState>({
 		visible: false,
@@ -22,9 +21,12 @@ export function useTooltip(options: { enabled: boolean }): TooltipApi {
 	);
 
 	const hide = React.useCallback(() => {
-		if (!options.enabled) return;
-		setState(prev => ({ ...prev, visible: false }));
-	}, [options.enabled]);
+		setState(prev => prev.visible ? { ...prev, visible: false } : prev);
+	}, []);
+
+	React.useEffect(() => {
+		if (!options.enabled) hide();
+	}, [options.enabled, hide]);
 
 	const showAtElement = React.useCallback((el: Element, content: string, bodyEl?: HTMLDivElement | null) => {
 		if (!options.enabled || !bodyEl) return;

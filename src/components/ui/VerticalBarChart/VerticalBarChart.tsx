@@ -14,7 +14,6 @@ import type {
   VerticalBarChartLineSeries,
   ChartLegendItem,
 } from './VerticalBarChart.types';
-import { useTooltip } from '@/hooks/useTooltip';
 import { useBarChartCore } from '../shared/bar/useBarChartCore';
 import { classNames } from '@/utils/classNames';
 
@@ -55,7 +54,7 @@ const computeGroupWidth = (
   categorySpacing: number
 ): number => {
   const gaps = Math.max(0, totalCategories - 1) * categorySpacing;
-  return totalCategories > 0 ? (containerWidth - gaps) / totalCategories : 0;
+  return totalCategories > 0 ? Math.max(0, (containerWidth - gaps) / totalCategories) : 0;
 };
 
 const createValueToY = (
@@ -99,7 +98,7 @@ const renderLineLayer = (
   unstyled: boolean,
   classes: VerticalBarChartProps['classes']
 ): React.ReactElement | null => {
-  if (!showLine || !lineSeries || lineSeries.length === 0) return null;
+  if (!showLine || lineSeries.length === 0 || containerWidth <= 0 || data.length === 0) return null;
 
   return (
     <svg
@@ -107,7 +106,7 @@ const renderLineLayer = (
       width={containerWidth}
       height={chartHeight}
       viewBox={`0 0 ${containerWidth} ${chartHeight}`}
-      aria-hidden="true"
+      aria-label="Line series"
     >
       {lineSeries.map((series, sIdx) => {
         const totalCategories = data.length;
@@ -157,6 +156,7 @@ const renderLineLayer = (
                   className={!unstyled && isDimmed ? styles['chart__dot--dimmed'] : undefined}
                   data-tooltip={titleText}
                   aria-label={titleText}
+                  tabIndex={0}
                   onMouseEnter={onEnterOrMove}
                   onMouseMove={onEnterOrMove}
                   onMouseLeave={onLeave}
@@ -214,7 +214,7 @@ const renderBars = (
             : '0ms',
         };
 
-        const barStyle = animated
+        const barStyle = animated && !unstyled
           ? { ...baseStyle, ['--bar-height']: `${height}%` }
           : { ...baseStyle, height: `${height}%` };
 
@@ -315,6 +315,9 @@ function VerticalBarChart({
   const chartId = id ?? reactId;
   const columnsRef = useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState(0);
+  const additionalScaleValues = useMemo(() => (
+    showLine ? lineSeries.flatMap(series => series.values.slice(0, data.length)) : []
+  ), [showLine, lineSeries, data.length]);
   const { legendMap, calculatedScale, gridLines, tooltip, hoveredLegendId, onLegendEnter, onLegendLeave, barLegends, getValuePercentage } = useBarChartCore({
     data,
     legends,
@@ -323,6 +326,7 @@ function VerticalBarChart({
     filterBarLegends: true,
     valueMinBase: 0,
     intervals: 5,
+    additionalScaleValues,
   });
 
   const gridVariantClass = useMemo(() => (
@@ -355,6 +359,10 @@ function VerticalBarChart({
     // Initial measurement
     updateWidth();
 
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateWidth);
+      return () => window.removeEventListener('resize', updateWidth);
+    }
     const ro = new ResizeObserver(updateWidth);
     ro.observe(columnsEl);
     
@@ -468,7 +476,7 @@ function VerticalBarChart({
         variant="vertical"
         show={showLegend}
         items={barLegends}
-        lineItems={lineSeries}
+        lineItems={showLine ? lineSeries : undefined}
         legendMap={legendMap as unknown as Map<string, ChartLegendItem>}
         onEnter={(id) => onLegendEnter(id)}
         onLeave={() => onLegendLeave()}

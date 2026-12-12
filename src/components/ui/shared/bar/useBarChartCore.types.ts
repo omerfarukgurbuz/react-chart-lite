@@ -16,6 +16,8 @@ export type UseBarChartCoreParams<B extends BarLike = BarLike> = {
   /** Optional overrides for scale calculation */
   valueMinBase?: number;
   intervals?: number;
+  /** Additional visible series values included in the automatic scale. */
+  additionalScaleValues?: ReadonlyArray<number>;
 };
 
 export type UseBarChartCoreReturn = {

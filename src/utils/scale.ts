@@ -16,7 +16,7 @@ export function calculateNiceScale(
 	// Avoid exceeding the function argument limit with large datasets.
 	let maxValue = minBase;
 	for (const value of safeValues) {
-		maxValue = Math.max(maxValue, value);
+		if (Number.isFinite(value)) maxValue = Math.max(maxValue, value);
 	}
 	const range = maxValue - minBase;
 	const magnitude = Math.pow(10, Math.floor(Math.log10(range || 1)));
@@ -24,7 +24,7 @@ export function calculateNiceScale(
 	return {
 		min: minBase,
 		// A flat dataset still needs a positive scale span above its baseline.
-		max: range === 0 ? minBase + 100 : roundedMax || 100,
+		max: range === 0 ? minBase + 100 : roundedMax,
 		intervals: options?.intervals ?? 5,
 		formatter: (v: number) => v.toString(),
 	};
