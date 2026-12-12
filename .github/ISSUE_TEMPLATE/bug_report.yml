@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible problem with React Chart Lite.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Search existing issues first. Do not include secrets or private data.
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Link to a minimal repository or provide code and reproduction steps.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Actual and expected behavior
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: React Chart Lite, React and React DOM versions
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Framework, bundler, browser and OS
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context or screenshots

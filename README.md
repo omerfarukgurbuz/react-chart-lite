@@ -1,9 +1,9 @@
 # React Chart Lite
 
-![npm version](https://img.shields.io/npm/v/react-chart-lite?color=blue)
+[![npm version](https://img.shields.io/npm/v/react-chart-lite?color=blue)](https://www.npmjs.com/package/react-chart-lite)
 ![license](https://img.shields.io/npm/l/react-chart-lite)
 ![Release](https://img.shields.io/github/actions/workflow/status/omerfarukgurbuz/react-chart-lite/release.yml?label=release)
-![CI](https://img.shields.io/github/actions/workflow/status/omerfarukgurbuz/react-chart-lite/ci.yml?branch=main&label=ci)
+[![CI](https://img.shields.io/github/actions/workflow/status/omerfarukgurbuz/react-chart-lite/ci.yml?branch=main&label=ci)](https://github.com/omerfarukgurbuz/react-chart-lite/actions/workflows/ci.yml)
 ![types](https://img.shields.io/npm/types/react-chart-lite)
 
 **Lightweight, style-agnostic chart components for React 18/19**
@@ -26,10 +26,10 @@ React Chart Lite provides a modern, minimalist approach to data visualization wi
 
 ## Features
 
-- **Ultra Lightweight** - Zero dependencies except React
+- **Lightweight** - No declared runtime dependencies beyond React and React DOM peers
 - **Performance First** - Optimized rendering with tree-shakable exports
 - **Fully Customizable** - CSS Modules, custom properties, and unstyled variants
-- **Accessible by Design** - WCAG compliant with keyboard and screen reader support
+- **Accessibility features** - Keyboard interactions and ARIA labels where implemented
 - **Responsive** - Mobile-friendly with touch interactions
 - **TypeScript** - Full type safety with comprehensive interfaces
 - **Modern React** - Support for React 18/19 with client-side rendering
@@ -74,8 +74,11 @@ pnpm add react-chart-lite
 ```
 
 **Requirements:**
-- React 18+ or React 19+
-- Client-side rendering environment
+- React and React DOM 18 or 19 (matching versions)
+- An ESM-capable bundler that supports CSS Modules, such as Vite or Next.js
+- In React Server Components frameworks, place interactive chart usage in a client component.
+
+For Next.js, add `'use client';` at the top of the file containing interactive chart code.
 
 ### Basic Usage
 
@@ -452,7 +455,7 @@ function handleBarClick(bar, categoryIndex, barIndex) {
   innerRadiusRatio={0.6}
   padAngle={2}
   labelFormatter={(percent, value, label) => 
-    percent > 5 ? `${label}\n${percent.toFixed(1)}%` : ''
+    percent > 0.05 ? `${label}\n${(percent * 100).toFixed(1)}%` : ''
   }
 />
 ```
@@ -461,23 +464,7 @@ function handleBarClick(bar, categoryIndex, barIndex) {
 
 ## Accessibility
 
-React Chart Lite follows WCAG guidelines:
-
-- **Keyboard Navigation**: All interactive elements are keyboard accessible
-- **Screen Readers**: Proper ARIA labels and semantic HTML structure
-- **Color Independence**: Information isn't conveyed by color alone
-- **Focus Management**: Clear focus indicators and logical tab order
-- **Live Regions**: Dynamic content updates are announced
-
-```tsx
-// Accessibility features are enabled by default
-<VerticalBarChart
-  data={data}
-  legends={legends}
-  // Bars render as buttons with descriptive aria-labels
-  // Tooltips use role="status" and aria-live="polite"
-/>
-```
+React Chart Lite includes keyboard interaction, accessible labels and live tooltip announcements in supported components. These features are not a certification of WCAG compliance. Provide equivalent text or tabular data for meaningful charts, use sufficient contrast, and test the complete consumer application with keyboard and assistive technologies.
 
 ---
 
@@ -561,63 +548,24 @@ function PerformanceRadar() {
 
 ## Development
 
-### Local Development
+Use Node.js 22 or 24 and Yarn Classic 1.22.22.
 
 ```bash
-# Clone the repository
 git clone https://github.com/omerfarukgurbuz/react-chart-lite.git
-
-# Install dependencies
 cd react-chart-lite
-npm install
-
-# Setup example app dependencies (one-time)
-npm run setup:examples
-
-# Run example app (from project root)
-npm run dev:examples
-
-# Alternatively, run the example directly
-cd examples/demo-vite
-npm install && npm run dev
+yarn install --frozen-lockfile
+npm run setup:test
+npm run check
 ```
 
-### Examples: Local vs Package (Cross-Platform)
-
-You can run the example app in two modes to test the library either from the local source or from the published npm package.
-
-Setup once:
+Run the local-source demo:
 
 ```bash
 npm run setup:examples
-```
-
-Run against local source (live-reloads on changes in `src/`):
-
-```bash
 npm run dev:example:local
 ```
 
-Run against the published package (as installed in `examples/demo-vite/node_modules`):
-
-```bash
-npm run dev:example:package
-```
-
-Cross‑platform note: These scripts use `cross-env` so they work the same on macOS, Linux, and Windows (PowerShell/cmd). The Vite config in `examples/demo-vite/vite.config.ts` checks `process.env.RCL_LOCAL` to switch aliases between local `src` and the installed package.
-
-### Building
-
-```bash
-# Build the library
-npm run build
-
-# Run tests
-npm test
-
-# Type checking
-npm run type-check
-```
+For package-mode testing, `npm run dev:example:package` uses the npm version installed by the demo. See the [contribution guide](CONTRIBUTING.md) for details.
 
 ---
 
@@ -625,9 +573,9 @@ npm run type-check
 
 React Chart Lite is optimized for minimal bundle impact:
 
-- **Gzipped**: ~12KB
+- **Package size**: Run `npm run build && npm run check:package` to inspect the compressed npm archive. Consumer bundle sizes depend on the bundler and imported components.
 - **Tree-shakable**: Import only what you need
-- **Zero dependencies**: No third-party bloat
+- **No declared runtime dependencies**: React and React DOM are peer dependencies.
 - **CSS Modules**: Scoped styles with minimal runtime
 
 ---
@@ -641,7 +589,7 @@ We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) f
 - Follow the existing code style
 - Add tests for new features
 - Update documentation
-- Ensure accessibility compliance
+- Consider accessibility and document any limitations
 
 ---
 

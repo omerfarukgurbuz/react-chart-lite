@@ -52,10 +52,9 @@
   },
   "scripts": {
     "build": "npm run clean && tsc && tsc-alias && npm run copycss && npm run stripmaps",
-    "clean": "rm -rf dist",
-    "prepublishOnly": "npm run build",
+    "clean": "node scripts/build-utils.cjs clean",
     "copycss": "node scripts/copy-scss.cjs",
-    "stripmaps": "find dist -type f -name \"*.map\" -delete",
+    "stripmaps": "node scripts/build-utils.cjs stripmaps",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
     "test:unit": "vitest run",
@@ -63,7 +62,11 @@
     "dev:examples": "npm --prefix examples/demo-vite run dev",
     "dev:example:local": "cross-env RCL_LOCAL=1 npm --prefix examples/demo-vite run dev",
     "dev:example:package": "cross-env RCL_LOCAL=0 npm --prefix examples/demo-vite run dev",
-    "setup:examples": "npm --prefix examples/demo-vite install"
+    "setup:examples": "npm --prefix examples/demo-vite install",
+    "prepack": "npm run build",
+    "setup:test": "npm install --no-save --package-lock=false --no-audit --no-fund react@19.1.1 react-dom@19.1.1 jsdom@26.1.0",
+    "check": "npm run type-check && npm test && npm run build && npm run check:package",
+    "check:package": "node scripts/check-package.cjs"
   },
   "exports": {
     ".": {

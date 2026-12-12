@@ -81,3 +81,8 @@ pids
 
 # Editor assistant (Cursor)
 .cursor/
+
+# Additional local credentials and npm archives
+.env.*
+!.env.example
+*.tgz
