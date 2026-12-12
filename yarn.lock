@@ -809,9 +809,9 @@ to-regex-range@^5.0.1:
     is-number "^7.0.0"
 
 tsc-alias@^1.8.16:
-  version "1.8.16"
-  resolved "https://registry.npmjs.org/tsc-alias/-/tsc-alias-1.8.16.tgz"
-  integrity sha512-QjCyu55NFyRSBAl6+MTFwplpFcnm2Pq01rR/uxfqJoLMm6X3O14KEGtaSDZpJYaE1bJBGDjD0eSuiIWPe2T58g==
+  version "1.9.12"
+  resolved "https://registry.yarnpkg.com/tsc-alias/-/tsc-alias-1.9.12.tgz#d2d94bcd8abc8f08ccc936da1b3a749f6d391438"
+  integrity sha512-HjJkH/nESV8uTmxuuqJ69/qddm1ZEP5ODDw3VWjkfcd/SIgBzLRHZDOjYdMn0PhXNpDOF6Z1oOEkFdkTLDZ3sA==
   dependencies:
     chokidar "^3.5.3"
     commander "^9.0.0"
