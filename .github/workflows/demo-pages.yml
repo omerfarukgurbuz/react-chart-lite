@@ -1,0 +1,58 @@
+name: Prepare demo deployment
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/demo-pages.yml'
+      - 'examples/demo-vite/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-pages-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install demo dependencies
+        run: npm --prefix examples/demo-vite install --no-package-lock --no-audit --no-fund
+      - name: Build published-package demo
+        run: npm run build:examples
+      - name: Check published package and static output
+        run: |
+          npm --prefix examples/demo-vite ls react-chart-lite --depth=0
+          test -s examples/demo-vite/dist/index.html
+          test -d examples/demo-vite/dist/assets
+      - name: Checkout current Pages branch
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: pages
+          fetch-depth: 0
+      - name: Prepare deployment commit for review and promotion
+        run: |
+          git -C pages config user.name "github-actions[bot]"
+          git -C pages config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C pages rm -r --ignore-unmatch assets index.html vite.svg
+          cp -a examples/demo-vite/dist/. pages/
+          printf '%s\n' "$GITHUB_SHA" > pages/source-commit.txt
+          touch pages/.nojekyll
+          git -C pages add -A
+          git -C pages commit -m "deploy: build demo from $GITHUB_SHA"
+          git -C pages push origin HEAD:refs/heads/pages-build
+          git -C pages rev-parse HEAD
