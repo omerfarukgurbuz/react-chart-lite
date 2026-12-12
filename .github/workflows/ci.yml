@@ -37,3 +37,25 @@ jobs:
         run: npm install --no-save --package-lock=false --no-audit --no-fund react@${{ matrix.react }} react-dom@${{ matrix.react }} jsdom@26.1.0
       - name: Type check, tests, build and package verification
         run: npm run check
+
+  demo:
+    name: Demo / Node 24
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: yarn
+      - name: Install locked library development dependencies
+        run: yarn install --frozen-lockfile
+      - name: Install demo dependencies
+        run: npm --prefix examples/demo-vite install --no-package-lock --no-audit --no-fund
+      - name: Build demo using published package
+        run: npm run build:examples
+      - name: Build demo using local library source
+        run: npm run build:examples
+        env:
+          RCL_LOCAL: '1'

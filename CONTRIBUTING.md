@@ -27,7 +27,7 @@ npm run setup:examples
 npm run dev:example:local
 ```
 
-The local demo reads `src/`; `npm run dev:example:package` instead uses the demo's installed npm version.
+The local demo reads `src/`; `npm run dev:example:package` instead uses the demo's installed npm version. See the [demo guide](examples/demo-vite/README.md) for production builds and previews.
 
 ## Repository layout
 
