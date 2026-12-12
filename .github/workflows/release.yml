@@ -16,7 +16,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      mode: ${{ steps.request.outputs.mode }}
+      commit: ${{ steps.request.outputs.commit }}
+      shasum: ${{ steps.request.outputs.shasum }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Resolve explicit release request
+        id: request
+        run: node scripts/prepare-release.cjs
   publish:
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -45,29 +64,43 @@ jobs:
         run: npm run check
       - name: Publish verified build using npm trusted publishing
         run: npm publish --access public --ignore-scripts --provenance
-      - name: Verify published version
-        run: |
-          for i in {1..6}; do
-            published=$(npm view react-chart-lite@$(node -p "require('./package.json').version") version --registry=https://registry.npmjs.org --prefer-online 2>/dev/null || true)
-            if [ "$published" = "$(node -p "require('./package.json').version")" ]; then
-              echo "Verified registry version: $published"
-              npm view react-chart-lite dist-tags --json --registry=https://registry.npmjs.org --prefer-online
-              exit 0
-            fi
-            sleep 10
-          done
-          echo "Registry verification failed"
-          exit 1
+  verify:
+    needs: [prepare, publish]
+    if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.publish.result == 'success' || (needs.prepare.outputs.mode == 'verify-only' && needs.publish.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Verify published package in npm registry
+        env:
+          EXPECTED_SHASUM: ${{ needs.prepare.outputs.shasum }}
+        run: node scripts/verify-published.cjs
   tag:
     if: github.ref == 'refs/heads/main'
-    needs: publish
+    needs: [prepare, verify]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - name: Tag the verified release commit
+        env:
+          RELEASE_COMMIT: ${{ needs.prepare.outputs.commit }}
         run: |
           version=$(node -p "require('./package.json').version")
-          git tag "v$version" "$GITHUB_SHA"
-          git push origin "refs/tags/v$version"
+          git merge-base --is-ancestor "$RELEASE_COMMIT" "$GITHUB_SHA"
+          git show "$RELEASE_COMMIT:package.json" | node -e "const p=JSON.parse(require('fs').readFileSync(0,'utf8')); if(p.version !== process.argv[1]) process.exit(1)" "$version"
+          if git show-ref --verify --quiet "refs/tags/v$version"; then
+            test "$(git rev-parse "refs/tags/v$version^{commit}")" = "$RELEASE_COMMIT"
+          else
+            git tag "v$version" "$RELEASE_COMMIT"
+            git push origin "refs/tags/v$version"
+          fi
