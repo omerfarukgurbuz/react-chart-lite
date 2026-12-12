@@ -123,18 +123,18 @@
   width: 100%;
 }
 .chart__grid-line:first-child {
-  border-style: solid;
+  border-top-style: solid;
 }
 .chart__grid-label {
   position: absolute;
-  left: -26px;
+  left: -34px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 10px;
   line-height: 100%;
   color: var(--rcl-text-muted, #3a3e44);
   text-align: end;
-  width: 20px;
+  width: 28px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -254,22 +254,22 @@
 }
 
 .chart--grid-solid .chart__grid-line {
-  border-style: solid;
+  border-top-style: solid;
 }
 .chart--grid-solid .chart__vgrid-line {
-  border-style: solid;
+  border-right-style: solid;
 }
 .chart--grid-dashed .chart__grid-line {
-  border-style: dashed;
+  border-top-style: dashed;
 }
 .chart--grid-dashed .chart__vgrid-line {
-  border-style: dashed;
+  border-right-style: dashed;
 }
 .chart--grid-dotted .chart__grid-line {
-  border-style: dotted;
+  border-top-style: dotted;
 }
 .chart--grid-dotted .chart__vgrid-line {
-  border-style: dotted;
+  border-right-style: dotted;
 }
 
 .chart__tooltip {

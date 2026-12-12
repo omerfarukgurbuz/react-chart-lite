@@ -41,11 +41,11 @@ function Showcase() {
           <VerticalBarChart title="Monthly revenue" subtitle="Revenue and cost with target trend" data={barData}
             legends={[...barLegends, { id: 'target', label: 'Target', color: '#0f766e' }]}
             showLine lineSeries={[{ legendId: 'target', values: [135, 150, 165, 185, 200, 215], dashed: true }]}
-            chartHeight={230} animated={false} scale={{ min: 0, max: 250, intervals: 5 }} showTooltip />
+            chartHeight={230} animated={false} scale={{ min: 0, max: 250, intervals: 5, formatter: String }} showTooltip />
         </article>
         <article className="chart-card" data-chart="horizontal">
           <HorizontalBarChart title="Acquisition channels" subtitle="Visits by source" data={channelData} legends={channelLegends}
-            barHeight={32} categorySpacing={16} animated={false} showValues scale={{ min: 0, max: 100, intervals: 5 }} showTooltip />
+            barHeight={32} categorySpacing={16} animated={false} showValues scale={{ min: 0, max: 100, intervals: 5, formatter: String }} showTooltip />
         </article>
         <article className="chart-card" data-chart="pie">
           <PieChart title="Traffic distribution" subtitle="Share of total visits" data={trafficData} legends={trafficLegends}
