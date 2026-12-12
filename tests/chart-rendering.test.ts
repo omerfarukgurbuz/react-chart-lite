@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { HorizontalBarChart, VerticalBarChart, PieChart, RadarChart } from '@/index';
 import { calculateNiceScale } from '@/utils/scale';
 
@@ -45,6 +45,25 @@ describe('chart rendering regressions', () => {
     expect(markup.match(/<text\b/g)).toHaveLength(1);
     expect(markup).toContain('aria-label="Line: 99.0%"');
     expect(markup).not.toContain('NaN');
+  });
+
+  it('omits invisible donut focus targets and invokes the formatter only for visible slices', () => {
+    const labelFormatter = vi.fn((fraction: number, _value: number, label: string) =>
+      `${label}: ${Math.round(fraction * 100)}%`
+    );
+    const markup = renderToStaticMarkup(createElement(PieChart, {
+      data: [
+        { value: 0, legendId: 'bar' },
+        { value: -5, legendId: 'bar' },
+        { value: 1, legendId: 'bar' },
+        { value: 99, legendId: 'line' },
+      ], legends, padAngle: 5, innerRadiusRatio: 0.6, showLegend: false, labelFormatter,
+    }));
+    expect(markup.match(/<path\b/g)).toHaveLength(1);
+    expect(markup.match(/<text\b/g)).toHaveLength(1);
+    expect(markup.match(/tabindex="0"/gi)).toHaveLength(1);
+    expect(labelFormatter).toHaveBeenCalledTimes(1);
+    expect(labelFormatter).toHaveBeenCalledWith(0.99, 99, 'Line');
   });
 
   it('does not generate pie paths for all-zero input', () => {
