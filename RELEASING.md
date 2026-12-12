@@ -1,66 +1,22 @@
-## NPM Sürüm Çıkarma Rehberi (Maintainer İçin)
+# Release process
 
-Bu doküman yalnızca repo maintainer'ı içindir. NPM paketine dahil edilmez (package.json `files: ["dist"]`).
+Maintainers only. Do not publish from contributor branches or fork workflows.
 
-### 0) Ön koşullar
-- GitHub repo push yetkisi
-- NPM paketinde owner/maintainer yetkisi
-- GitHub Secrets: `NPM_TOKEN` (Automation token, publish izni olmalı)
+1. Merge reviewed changes and verify CI on `main`.
+2. Check the currently published version with `npm view react-chart-lite version`. Choose a new SemVer version and update the changelog.
+3. Prepare a clean checkout using Node.js 22 and Yarn Classic 1.22.22.
 
-### 1) Değişiklikleri hazırla
-- Tüm değişiklikleri `main` branch'ine merge et
-- Gerekliyse `CHANGELOG.md` ve `README.md` güncelle
-
-### 2) Versiyonu artır (semver)
-- Patch (bugfix):
 ```bash
-npm version patch -m "chore(release): %s"
-```
-- Minor (feature):
-```bash
-npm version minor -m "chore(release): %s"
-```
-- Major (breaking):
-```bash
-npm version major -m "chore(release): %s"
-```
-Bu komutlar `package.json` versiyonunu günceller, commit ve `vX.Y.Z` git tag'i oluşturur.
-
-### 3) GitHub'a gönder ve CI'yi tetikle
-```bash
-git push origin main --follow-tags
-# Gerekirse (tag lokalde yeniden yaratıldıysa):
-git push origin vX.Y.Z
+yarn install --frozen-lockfile
+npm run setup:test
+npm run check
+npm pack --dry-run
 ```
 
-### 4) Otomatik yayın (GitHub Actions)
-- `.github/workflows/publish.yml` tag (`v*.*.*`) push edildiğinde çalışır ve `npm publish --access public` yürütür
-- Kimlik doğrulama `secrets.NPM_TOKEN` ile yapılır
-- Yayın tamamlandığında doğrula:
-```bash
-npm view react-chart-lite version
-```
+4. Bump the version using `npm version patch` (or `minor` / `major`). Review the resulting commit and tag.
+5. Push the release commit and its matching tag through the repository's approved branch workflow. The `release.yml` workflow runs only on version tags, verifies the tag matches package.json, runs checks and publishes the verified build.
+6. Verify the npm version and install it in a clean consumer app. Create GitHub release notes from the changelog.
 
-### 5) Manuel yayın (gerektiğinde)
-Sadece CI uygun değilse yerelde yayınla:
-```bash
-# Kimlik doğrulama (token ile, tek seferlik yapılandırma)
-npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+Publishing requires an npm credential with permission to publish this package. The current workflow expects the repository's `NPM_TOKEN` secret; never paste credentials into code or logs. Verify the credential and npm publishing policy before tagging. npm trusted publishing can be configured separately after verifying package ownership and workflow identity.
 
-# Yayınla (build/prepublishOnly ve stripmaps otomatik çalışır)
-npm publish --access public
-```
-
-### 6) Yayın sonrası
-- `CHANGELOG.md` ve repo Releases notlarını güncelle
-- `examples/demo-vite` ile hızlı duman testi yap
-
-### 7) Sorun giderme
-- ENEEDAUTH: `NPM_TOKEN` eksik/yanlış; token türü "Automation" ve publish yetkili olmalı
-- 403/permission: NPM package owner listesinde hesabın olduğundan emin ol
-- `npm version` hatası (dirty tree): önce değişiklikleri commit/clean et
-- Tag push CI'yi tetiklemiyorsa: tag formatı `vX.Y.Z` olmalı
-
-### Notlar
-- Build süreci `.map` dosyalarını otomatik temizler (`stripmaps`), paket boyutu küçük kalır
-- `sideEffects: ["**/*.css"]` ve ESM export ile ağaç sarsma (tree-shaking) desteklenir
+If publishing fails, inspect the workflow and check whether the version already exists on npm before retrying. Do not overwrite an existing published version.

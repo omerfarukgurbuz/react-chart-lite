@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Make build cleanup cross-platform and validate npm package contents.
+- Run type checks, unit tests (including tooltip tests), build and packaging checks in CI for React 18/19.
+- Improve contributor onboarding, issue forms, security guidance and release checks.
+- Configure Dependabot for dependency and GitHub Actions update proposals.
+
 ## [2.0.0] - 2025-09-29
 
 ### Changed

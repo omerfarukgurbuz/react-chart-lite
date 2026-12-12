@@ -2,25 +2,38 @@ name: CI
 
 on:
   pull_request:
-    branches: [ main ]
   push:
-    branches: [ main ]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  checks:
+    name: Node ${{ matrix.node }} / React ${{ matrix.react }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, node: '22', react: '18.3.1' }
+          - { os: ubuntu-latest, node: '24', react: '19.1.1' }
+          - { os: windows-latest, node: '22', react: '19.1.1' }
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: '20'
-
-      - name: Install
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: yarn
+      - name: Install locked development dependencies
         run: yarn install --frozen-lockfile
-
-      - name: Type Check & Build
-        run: yarn build
-
+      - name: Install runtime peers and DOM test environment
+        run: npm install --no-save --package-lock=false --no-audit --no-fund react@${{ matrix.react }} react-dom@${{ matrix.react }} jsdom@26.1.0
+      - name: Type check, tests, build and package verification
+        run: npm run check

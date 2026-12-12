@@ -1,27 +1,19 @@
-## Description
+## Summary
 
-Please include a summary of the change and which issue is fixed. Also include relevant motivation and context.
+What changed, why, and how can reviewers verify it?
 
-## Type of change
+## Related issue
 
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Breaking change
-- [ ] Documentation update
+Link an issue if applicable.
 
 ## Checklist
 
-- [ ] My code follows the style guidelines of this project
-- [ ] I have performed a self-review of my own code
-- [ ] I have commented my code, particularly in hard-to-understand areas
-- [ ] I have updated the documentation accordingly
-- [ ] I have added tests that prove my fix is effective or that my feature works
-- [ ] New and existing unit tests pass locally with my changes
-- [ ] Any dependent changes have been merged and published in downstream modules
+- [ ] Public API compatibility considered; breaking changes documented.
+- [ ] Tests added or updated where applicable.
+- [ ] Documentation and Unreleased changelog updated where applicable.
+- [ ] `npm run check` passes locally, or limitations are explained below.
+- [ ] Visual/interaction changes include screenshots or a reproduction where relevant.
 
-## Screenshots (if applicable)
+## Testing / limitations
 
-## Related issues
-
-Fixes #
-
+Describe the commands run and any remaining risks.

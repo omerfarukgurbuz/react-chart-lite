@@ -1,144 +1,55 @@
-# Contributing to react-chart-lite
+# Contributing to React Chart Lite
 
-First off, thank you for considering contributing to react-chart-lite! It's people like you that make react-chart-lite such a great tool.
+Contributions are welcome: bug fixes, tests, documentation, accessibility improvements and chart enhancements. Read our [Code of Conduct](CODE_OF_CONDUCT.md) before participating.
 
-## Code of Conduct
+## Local setup
 
-This project and everyone participating in it is governed by the [react-chart-lite Code of Conduct](CODE_OF_CONDUCT.md). By participating, you are expected to uphold this code.
+Use Node.js 22 or 24, Yarn Classic 1.22.22, and npm (bundled with Node.js).
 
-## How Can I Contribute?
+1. Fork the repository and clone your fork.
+2. Create a branch from `main`.
 
-### Reporting Bugs
-
-Before creating bug reports, please check the existing issues as you might find out that you don't need to create one. When you are creating a bug report, please include as many details as possible:
-
-* **Use a clear and descriptive title** for the issue to identify the problem.
-* **Describe the exact steps which reproduce the problem** in as many details as possible.
-* **Provide specific examples to demonstrate the steps**. Include links to files or GitHub projects, or copy/pasteable snippets.
-* **Describe the behavior you observed after following the steps** and point out what exactly is the problem with that behavior.
-* **Explain which behavior you expected to see instead and why.**
-* **Include screenshots and animated GIFs** which show you following the described steps and clearly demonstrate the problem.
-* **Include your environment details:**
-  * React version
-  * react-chart-lite version
-  * Browser name and version
-  * Operating system
-
-### Suggesting Enhancements
-
-Enhancement suggestions are tracked as GitHub issues. When creating an enhancement suggestion, please include:
-
-* **Use a clear and descriptive title** for the issue to identify the suggestion.
-* **Provide a step-by-step description of the suggested enhancement** in as many details as possible.
-* **Provide specific examples to demonstrate the steps**. Include copy/pasteable snippets which you use in those examples.
-* **Describe the current behavior** and **explain which behavior you expected to see instead** and why.
-* **Include screenshots and animated GIFs** which help demonstrate the steps or point out the part which the suggestion is related to.
-* **Explain why this enhancement would be useful** to most react-chart-lite users.
-
-### Pull Requests
-
-Please follow these steps to have your contribution considered by the maintainers:
-
-1. **Fork the repository** and create your branch from `main`.
-2. **Install dependencies**: Run `yarn install` in the root directory.
-3. **Make your changes**: Implement your feature or bug fix.
-4. **Write/update tests** if applicable.
-5. **Update the documentation** if you're changing functionality.
-6. **Ensure the test suite passes**: Run `yarn test` (if tests are available).
-7. **Build the project**: Run `yarn build` to ensure it compiles without errors.
-8. **Format your code**: Ensure your code follows the existing style.
-9. **Commit your changes**: Use clear and meaningful commit messages following [Conventional Commits](https://www.conventionalcommits.org/).
-10. **Push to your fork** and submit a pull request.
-
-### Development Setup
-
-1. Fork and clone the repository:
 ```bash
-git clone https://github.com/[your-username]/react-chart-lite.git
+git clone https://github.com/YOUR-USERNAME/react-chart-lite.git
 cd react-chart-lite
+git switch -c fix/my-change
+yarn install --frozen-lockfile
+npm run setup:test
+npm run check
 ```
 
-2. Install dependencies:
+Yarn installs the locked development tooling. The separate test setup installs React, React DOM and jsdom without changing the manifest or lockfile; those test-runtime transitive dependencies are not locked yet. The CI matrix also checks React 18.3.1.
+
+For visual development:
+
 ```bash
-yarn install
+npm run setup:examples
+npm run dev:example:local
 ```
 
-3. Build the library:
-```bash
-yarn build
-```
+The local demo reads `src/`; `npm run dev:example:package` instead uses the demo's installed npm version.
 
-4. To test your changes in the example app:
-```bash
-cd examples/demo-vite
-yarn install
-yarn dev
-```
+## Repository layout
 
-### Project Structure
+- `src/components/ui/`: chart components and shared primitives
+- `src/hooks/`: reusable hooks
+- `src/utils/`: geometry, scales and class helpers
+- `src/index.ts`: public exports
+- `tests/`: Vitest regression tests
+- `examples/demo-vite/`: interactive development demo
+- `scripts/`: build and package checks
 
-```
-react-chart-lite/
-├── src/                    # Source code
-│   ├── components/        # Chart components
-│   ├── hooks/            # Custom React hooks
-│   ├── utils/            # Utility functions
-│   └── index.ts          # Main export file
-├── dist/                  # Built files (generated)
-├── examples/              # Example applications
-│   └── demo-vite/        # Vite demo app
-├── scripts/               # Build scripts
-└── package.json
-```
+## Working on changes
 
-### Coding Guidelines
+- Search existing issues before opening a new one. For larger features or breaking changes, discuss the API first.
+- Keep changes focused and preserve existing behavior unless intentionally proposing a breaking change.
+- Use TypeScript, CSS Modules and existing conventions; avoid unnecessary runtime dependencies.
+- Include tests for edge cases, empty data and regressions. For visual changes, check responsive behavior, keyboard interaction and accessible names.
+- Update the README and the Unreleased section of the changelog if relevant.
+- Run `npm run check` before submitting. Use `npm run test:watch` for iteration.
 
-* **TypeScript**: All code should be written in TypeScript with proper type definitions.
-* **Components**: Follow React best practices and hooks patterns.
-* **Styling**: Use CSS Modules for component styles. Do not add Tailwind as a dependency.
-* **Props**: Provide comprehensive TypeScript interfaces for all component props.
-* **Documentation**: Update README files and inline documentation for any API changes.
-* **Accessibility**: Ensure all interactive elements are keyboard accessible and have proper ARIA labels.
-* **Performance**: Consider performance implications, especially for large datasets.
+Submit a pull request to `main` with a clear description, relevant issue links, verification steps and screenshots for visual changes. Conventional commit prefixes such as `fix:`, `feat:` and `docs:` are encouraged.
 
-### Commit Message Convention
+For vulnerability reports, follow [SECURITY.md](SECURITY.md) rather than opening public issues. Maintainers should follow [RELEASING.md](RELEASING.md) when publishing.
 
-We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification:
-
-* `feat:` A new feature
-* `fix:` A bug fix
-* `docs:` Documentation only changes
-* `style:` Changes that do not affect the meaning of the code
-* `refactor:` A code change that neither fixes a bug nor adds a feature
-* `perf:` A code change that improves performance
-* `test:` Adding missing tests or correcting existing tests
-* `chore:` Changes to the build process or auxiliary tools
-
-Examples:
-```
-feat: add animation support to PieChart
-fix: correct tooltip positioning in VerticalBarChart
-docs: update HorizontalBarChart README with new props
-```
-
-### Testing
-
-* Write tests for any new functionality
-* Ensure all existing tests pass
-* Test your changes across different browsers
-* Test with both React 18 and React 19 if possible
-
-### Documentation
-
-* Update the README.md files in component directories for any API changes
-* Include JSDoc comments for public methods and complex logic
-* Provide examples for new features
-* Update the main README.md if adding new components or major features
-
-## Questions?
-
-Feel free to open an issue with your question or reach out to the maintainers.
-
-## License
-
-By contributing, you agree that your contributions will be licensed under the MIT License.
+By contributing, you agree that contributions are licensed under the project's [MIT License](LICENSE).
