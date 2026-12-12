@@ -18,15 +18,23 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: '24'
           registry-url: 'https://registry.npmjs.org'
-          cache: yarn
+          package-manager-cache: false
+      - name: Verify npm CLI supports trusted publishing
+        run: |
+          node --version
+          npm --version
+          node -e "const v=require('node:child_process').execSync('npm --version').toString().trim().split('.').map(Number); if(v[0]<11 || (v[0]===11 && (v[1]<5 || (v[1]===5 && v[2]<1)))) throw new Error('npm 11.5.1 or newer is required')"
       - name: Verify explicit release request and registry version
         run: node scripts/verify-release.cjs
       - name: Install dependencies
@@ -35,10 +43,8 @@ jobs:
         run: npm run setup:test
       - name: Verify release
         run: npm run check
-      - name: Publish verified build
-        run: npm publish --access public --ignore-scripts
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish verified build using npm trusted publishing
+        run: npm publish --access public --ignore-scripts --provenance
       - name: Verify published version
         run: |
           for i in {1..6}; do
@@ -59,7 +65,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Tag the verified release commit
         run: |
           version=$(node -p "require('./package.json').version")

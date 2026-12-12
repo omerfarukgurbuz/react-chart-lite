@@ -1,4 +1,5 @@
 {
   "version": "2.0.1",
-  "previousLatest": "2.0.0"
+  "previousLatest": "2.0.0",
+  "authentication": "oidc"
 }
