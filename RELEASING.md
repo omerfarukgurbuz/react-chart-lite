@@ -14,7 +14,7 @@ npm pack --dry-run
 ```
 
 4. Bump the version using `npm version patch` (or `minor` / `major`). Review the resulting commit and tag.
-5. Push the release commit and its matching tag through the repository's approved branch workflow. The `release.yml` workflow runs only on version tags, verifies the tag matches package.json, runs checks and publishes the verified build.
+5. Use one of two explicit triggers: push a matching version tag after merging the release commit, or update `.github/release-request.json` with the new version and the expected current npm latest version in the release PR. Merging the latter into main triggers the release, verifies the registry and package version, runs checks, publishes, verifies the published version, and creates the matching tag. Do not use both triggers for the same release. Normal main changes do not trigger publication.
 6. Verify the npm version and install it in a clean consumer app. Create GitHub release notes from the changelog.
 
 Publishing requires an npm credential with permission to publish this package. The current workflow expects the repository's `NPM_TOKEN` secret; never paste credentials into code or logs. Verify the credential and npm publishing policy before tagging. npm trusted publishing can be configured separately after verifying package ownership and workflow identity.

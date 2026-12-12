@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-13
+
 ### Documentation
 - Redesign the README, split out the API reference, and add reproducible browser screenshots.
 - Fix grid border-side styling in plain CSS environments and increase the vertical tick label width.

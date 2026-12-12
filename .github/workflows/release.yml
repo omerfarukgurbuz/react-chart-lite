@@ -4,12 +4,15 @@ on:
   push:
     tags:
       - 'v*.*.*'
+    branches: [main]
+    paths:
+      - '.github/release-request.json'
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: npm-release
   cancel-in-progress: false
 
 jobs:
@@ -24,8 +27,8 @@ jobs:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
           cache: yarn
-      - name: Verify tag matches package version
-        run: node -e "if (process.env.GITHUB_REF_NAME !== 'v' + require('./package.json').version) throw new Error('Tag and package version differ')"
+      - name: Verify explicit release request and registry version
+        run: node scripts/verify-release.cjs
       - name: Install dependencies
         run: yarn install --frozen-lockfile
       - name: Install test runtime
@@ -36,3 +39,29 @@ jobs:
         run: npm publish --access public --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Verify published version
+        run: |
+          for i in {1..6}; do
+            published=$(npm view react-chart-lite@$(node -p "require('./package.json').version") version --registry=https://registry.npmjs.org --prefer-online 2>/dev/null || true)
+            if [ "$published" = "$(node -p "require('./package.json').version")" ]; then
+              echo "Verified registry version: $published"
+              npm view react-chart-lite dist-tags --json --registry=https://registry.npmjs.org --prefer-online
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Registry verification failed"
+          exit 1
+  tag:
+    if: github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag the verified release commit
+        run: |
+          version=$(node -p "require('./package.json').version")
+          git tag "v$version" "$GITHUB_SHA"
+          git push origin "refs/tags/v$version"
