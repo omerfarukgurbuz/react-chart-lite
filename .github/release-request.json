@@ -4,5 +4,6 @@
   "authentication": "oidc",
   "mode": "verify-only",
   "publishedCommit": "25227726e75a32254cfc5329101dd160fa15c85a",
-  "expectedShasum": "f6ba0afb442dd9f64fa20965fc81ec4131fcb02e"
+  "expectedShasum": "f6ba0afb442dd9f64fa20965fc81ec4131fcb02e",
+  "recoveryReason": "retry-tag-after-verified-publication"
 }
