@@ -1,69 +1,26 @@
-# React + TypeScript + Vite
+# React Chart Lite demo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[Open the live demo](https://omerfarukgurbuz.github.io/react-chart-lite/).
 
-Currently, two official plugins are available:
+Interactive examples of bar, pie, donut, radar and line-overlay charts. Use Node.js 22 or 24 and Yarn Classic 1.22.22. From the repository root:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      ...tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      ...tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      ...tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+yarn install --frozen-lockfile
+npm run setup:examples
+npm run dev:example:package
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+For local library development, run `npm run dev:example:local` instead.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Production preview
 
-export default tseslint.config([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm run build:examples
+npm run preview:examples
 ```
+
+The default build uses the installed npm 2.x package. To bundle local source, run `npx cross-env RCL_LOCAL=1 npm run build:examples`. The static output is `examples/demo-vite/dist/`; Vite uses relative asset URLs.
+
+## GitHub Pages
+
+The public gallery is served from the root of the separate `gh-pages` branch. After reviewing a production build, replace its static assets in a separate checkout, preserve LICENSE and .nojekyll, commit and push, then verify the Pages deployment. Source PRs do not automatically publish the gallery.
