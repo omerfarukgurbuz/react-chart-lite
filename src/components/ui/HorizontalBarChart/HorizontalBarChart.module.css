@@ -111,7 +111,7 @@
   border-left: 1px dashed var(--border-color);
 }
 .chart__grid-line:first-child {
-  border-style: solid;
+  border-left-style: solid;
 }
 .chart__grid-label {
   position: absolute;
