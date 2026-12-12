@@ -20,8 +20,6 @@ const createBarStyles = (
   width: number,
   barHeight: number,
   color: string,
-  barSpacing: number,
-  isLastBar: boolean,
   animated: boolean,
   animationDuration: number,
   categoryIndex: number,
@@ -30,7 +28,6 @@ const createBarStyles = (
   const baseStyle: React.CSSProperties = {
     height: `${barHeight}px`,
     backgroundColor: color,
-    marginBottom: isLastBar ? 0 : `${barSpacing}px`,
     animationDuration: animated ? `${animationDuration}ms` : '0ms',
     animationDelay: animated ? `${(categoryIndex * 100) + (barIndex * 50)}ms` : '0ms',
   };
@@ -60,7 +57,7 @@ const BarComponent: React.FC<{
   showValues: boolean;
   showTooltip: boolean;
   unstyled: boolean;
-  classes?: any;
+  classes?: HorizontalBarChartProps['classes'];
   onBarClick?: (bar: ChartBar, categoryIndex: number, barIndex: number) => void;
   onEnterOrMove: (evt: React.MouseEvent<HTMLElement>) => void;
   onLeave: () => void;
@@ -94,9 +91,7 @@ const BarComponent: React.FC<{
     width,
     barHeight,
     color,
-    barSpacing,
-    isLastBar,
-    animated,
+    animated && !unstyled,
     animationDuration,
     categoryIndex,
     barIndex

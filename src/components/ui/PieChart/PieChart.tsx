@@ -9,8 +9,6 @@ import type { PieChartProps, ChartLegendItem } from './PieChart.types';
 import { polarToCartesian, buildArcPath, roundTo } from '@/utils/geometry';
 import { classNames } from '@/utils/classNames';
 
-// classNames moved to '@/utils/classNames'
-
 /**
  * PieChart: interactive pie/donut chart with legend and tooltips
  */
@@ -41,7 +39,7 @@ function PieChart({
   const tooltip = useTooltip({ enabled: showTooltip });
 
   // Computed totals and geometry
-  const total = useMemo(() => data.reduce((sum, d) => sum + Math.max(0, d.value), 0), [data]);
+  const total = useMemo(() => data.reduce((sum, d) => sum + (Number.isFinite(d.value) ? Math.max(0, d.value) : 0), 0), [data]);
   const safeTotal = useMemo(() => (total <= 0 ? 1 : total), [total]);
 
   const viewSize = size;
@@ -55,14 +53,15 @@ function PieChart({
   const slices = useMemo(() => {
     let currentAngle = -90; // start at top
     return data.map(d => {
-      const fraction = Math.max(0, d.value) / safeTotal;
+      const fraction = (Number.isFinite(d.value) ? Math.max(0, d.value) : 0) / safeTotal;
       const angle = fraction * 360;
       const start = currentAngle + gap / 2;
       const end = currentAngle + angle - gap / 2;
       currentAngle += angle;
-      return { datum: d, start, end, fraction };
+      const path = buildArcPath(cx, cy, outerR, innerR, start, end);
+      return { datum: d, start, end, fraction, path };
     });
-  }, [data, safeTotal, gap]);
+  }, [data, safeTotal, gap, cx, cy, outerR, innerR]);
 
   // Legend map for O(1) lookups
   const legendMap = useMemo(() => {
@@ -122,6 +121,7 @@ function PieChart({
           >
             <g>
               {slices.map((s, idx) => {
+                if (!s.path) return null;
                 const legend = legendMap.get(s.datum.legendId);
                 const fill = legend?.color || '#999999';
                 const label = legend?.label || s.datum.legendId;
@@ -131,7 +131,7 @@ function PieChart({
                 return (
                   <path
                     key={idx}
-                    d={buildArcPath(cx, cy, outerR, innerR, s.start, s.end)}
+                    d={s.path}
                     fill={fill}
                     aria-label={`${label}: ${(s.fraction * 100).toFixed(1)}%`}
                     className={classNames(
@@ -154,6 +154,7 @@ function PieChart({
             {showLabels && (
               <g>
                 {slices.map((s, idx) => {
+                  if (!s.path) return null;
                   const legend = legendMap.get(s.datum.legendId);
                   const legendLabel = legend?.label || s.datum.legendId;
                   const mid = (s.start + s.end) / 2;

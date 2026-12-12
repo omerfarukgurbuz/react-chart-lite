@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Include visible line-series values in automatic vertical bar chart scales and hide inactive line legends.
+- Do not render invisible pie slices or their labels and focus targets.
+- Ignore non-finite values when inferring chart scales and prevent non-finite geometry in bar and radar charts.
+- Keep unstyled bars sized when built-in animation styles are absent; remove duplicate horizontal bar spacing.
+- Reset tooltips when disabled and allow keyboard focus on visible line points.
+- Preserve a zero upper bound for non-flat negative-baseline scales and handle missing ResizeObserver.
+
 ### Changed
 - Make build cleanup cross-platform and validate npm package contents.
 - Run type checks, unit tests (including tooltip tests), build and packaging checks in CI for React 18/19.

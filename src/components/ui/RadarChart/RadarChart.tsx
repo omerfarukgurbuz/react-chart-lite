@@ -11,15 +11,13 @@ import type { RadarChartProps, RadarChartScale, RadarChartSeries, ChartLegendIte
 import { polarToCartesian, buildPolygonPath } from '@/utils/geometry';
 import { classNames } from '@/utils/classNames';
 
-// classNames moved to '@/utils/classNames'
-
 // Compute scale if not provided
 const inferScale = (series: readonly RadarChartSeries[], provided?: RadarChartScale): RadarChartScale => {
   if (provided) return { ...provided };
   let maxValue = 0;
   for (const { values } of series) {
     values.forEach(value => {
-      maxValue = Math.max(maxValue, value);
+      if (Number.isFinite(value)) maxValue = Math.max(maxValue, value);
     });
   }
   const magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(1, maxValue))));
@@ -28,7 +26,7 @@ const inferScale = (series: readonly RadarChartSeries[], provided?: RadarChartSc
 };
 
 const valueToRadius = (value: number, scale: RadarChartScale, maxRadius: number) => {
-  const clamped = Math.max(scale.min, Math.min(scale.max, value));
+  const clamped = Number.isFinite(value) ? Math.max(scale.min, Math.min(scale.max, value)) : scale.min;
   const ratio = (clamped - scale.min) / (scale.max - scale.min || 1);
   return ratio * maxRadius;
 };
@@ -112,11 +110,6 @@ function RadarChart({
   const [hoveredLegendId, setHoveredLegendId] = useState<string | null>(null);
 
   // Tooltip handlers (stable)
-  const showTooltipAt = useCallback((evt: React.MouseEvent<SVGElement | SVGCircleElement | SVGPathElement, MouseEvent>, content: string) => {
-    tooltip.showAtEvent(evt as unknown as React.MouseEvent, content, svgWrapRef.current);
-  }, [tooltip]);
-  const hideTooltip = useCallback(() => { tooltip.hide(); }, [tooltip]);
-
   // Unified hover/focus handlers using data-tooltip to avoid inline closures
   const handleEnterOrMove = useCallback((evt: React.MouseEvent<SVGElement>) => {
     const el = evt.currentTarget as Element;

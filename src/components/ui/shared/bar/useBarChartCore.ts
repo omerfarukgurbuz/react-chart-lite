@@ -5,7 +5,7 @@ import type { ChartScale } from '@/utils/scale';
 import type { BarLike, LegendLike, UseBarChartCoreParams, UseBarChartCoreReturn } from './useBarChartCore.types';
 
 export function useBarChartCore<B extends BarLike = BarLike>(params: UseBarChartCoreParams<B>): UseBarChartCoreReturn {
-  const { data, legends, scale, showTooltip = false, filterBarLegends = false, valueMinBase = 0, intervals = 5 } = params;
+  const { data, legends, scale, showTooltip = false, filterBarLegends = false, valueMinBase = 0, intervals = 5, additionalScaleValues } = params;
 
   // Legend map for O(1) lookups
   const legendMap = React.useMemo(() => {
@@ -21,13 +21,17 @@ export function useBarChartCore<B extends BarLike = BarLike>(params: UseBarChart
       return { ...scale };
     }
     const values = data.flatMap(item => item.bars.map(b => b.value));
+    if (additionalScaleValues) {
+      for (const value of additionalScaleValues) values.push(value);
+    }
     return calculateNiceScale(values, undefined, { minBase: valueMinBase, intervals });
-  }, [scale, data, valueMinBase, intervals]);
+  }, [scale, data, valueMinBase, intervals, additionalScaleValues]);
 
   const gridLines = React.useMemo(() => getGridLines(calculatedScale), [calculatedScale]);
 
   const getValuePercentage = React.useCallback((value: number) => {
     const { min, max } = calculatedScale;
+    if (!Number.isFinite(value)) return 0;
     const pct = ((value - min) / (max - min || 1)) * 100;
     return Math.max(0, Math.min(100, pct));
   }, [calculatedScale]);
