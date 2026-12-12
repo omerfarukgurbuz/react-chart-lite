@@ -24,7 +24,7 @@ jobs:
           - { os: ubuntu-latest, node: '24', react: '19.1.1' }
           - { os: windows-latest, node: '22', react: '19.1.1' }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -42,7 +42,7 @@ jobs:
     name: Demo / Node 24
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
