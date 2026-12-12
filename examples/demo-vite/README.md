@@ -24,3 +24,5 @@ The default build uses the installed npm 2.x package. To bundle local source, ru
 ## GitHub Pages
 
 The public gallery is served from the root of the separate `gh-pages` branch. After reviewing a production build, replace its static assets in a separate checkout, preserve LICENSE and .nojekyll, commit and push, then verify the Pages deployment. Source PRs do not automatically publish the gallery.
+
+The **Prepare demo deployment** workflow builds the npm-package demo on `main` and stages a commit on `pages-build`, based on the current `gh-pages` branch. After verifying the workflow, promote that commit to `gh-pages` with a fast-forward push using an authenticated maintainer account. This preserves the existing branch-based Pages configuration. The staging branch is not the live site.
