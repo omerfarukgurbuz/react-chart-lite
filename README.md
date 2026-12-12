@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/npm/types/react-chart-lite)](https://www.npmjs.com/package/react-chart-lite)
 
-[Live demo](https://omerfarukgurbuz.github.io/react-chart-lite/) · [Documentation](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md) · [Contributing](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CHANGELOG.md)
+[Live demo](https://omerfarukgurbuz.github.io/react-chart-lite/) · [Run demo locally](examples/demo-vite/README.md) · [Documentation](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md) · [Contributing](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CHANGELOG.md)
 
 <img src="https://raw.githubusercontent.com/omerfarukgurbuz/react-chart-lite/main/docs/showcase/overview.png" alt="React Chart Lite: grouped columns with a trend line, horizontal bars, donut and radar charts" width="960" />
 
