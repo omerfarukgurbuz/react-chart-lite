@@ -96,7 +96,8 @@ const trend: VerticalBarChartProps = {
 
 function exampleCode(component: string, props: object) {
   return 'import { ' + component + " } from 'react-chart-lite'\n\n" +
-    'const props = ' + JSON.stringify(props, null, 2) + '\n\n' +
+    "import type { ComponentProps } from 'react'\n\n" +
+    'const props: ComponentProps<typeof ' + component + '> = ' + JSON.stringify(props, null, 2) + '\n\n' +
     'export default function Example() {\n  return <' + component + ' {...props} />\n}\n'
 }
 
