@@ -128,3 +128,12 @@
   .pie__legend-label { font-size: 0.875rem; }
   .pie__tooltip { font-size: 0.75rem; }
 }
+
+/* SVG outlines are rectangular. Use the actual slice path for focus instead. */
+.pie__svg path[tabindex]:focus {
+  outline: none;
+  stroke: var(--rcl-pie-focus-color, #0f172a);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
