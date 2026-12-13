@@ -1,5 +1,14 @@
 # API reference
 
+## Data identity and numeric domains
+
+- Supply a unique optional `id` for each bar category, bar (within its category), line series, pie slice or radar series when the data can be reordered. Without an ID, the chart derives identity from the category label or legend ID; identical fallback labels use occurrence order.
+- Bar charts include positive and negative finite values in their automatic domain and draw from a zero baseline clamped to the configured scale. Explicit scales may clip out-of-domain values.
+- Scale intervals are normalized to an integer from 1 to 100. Non-finite or invalid scale bounds are normalized to a finite increasing domain.
+- Pie padding adapts to small positive slices; non-positive and non-finite values do not generate slices. Missing or non-finite line and radar values do not generate invented zero-valued points.
+- `unstyled` omits default component CSS classes, including shared headers, legends and grids; consumers are responsible for custom layout and styles.
+
+
 ### HorizontalBarChart
 
 A horizontal bar chart component for comparing values across categories.
@@ -8,7 +17,7 @@ A horizontal bar chart component for comparing values across categories.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `data` | `ReadonlyArray<{ category: string; bars: ReadonlyArray<ChartBar> }>` | **required** | Chart data with categories and bars |
+| `data` | `ReadonlyArray<{ id?: string; category: string; bars: ReadonlyArray<ChartBar> }>` | **required** | Chart data with categories and bars |
 | `legends` | `ReadonlyArray<ChartLegendItem>` | **required** | Color and label definitions |
 | `title` | `string` | `undefined` | Chart title |
 | `subtitle` | `string` | `undefined` | Chart subtitle |
@@ -35,11 +44,13 @@ A horizontal bar chart component for comparing values across categories.
 
 ```typescript
 interface ChartDataItem {
+  id?: string;
   category: string;
   bars: ChartBar[];
 }
 
 interface ChartBar {
+  id?: string;
   label?: string;
   value: number;
   legendId: string;
@@ -86,6 +97,7 @@ Shares the [bar chart common props](#bar-charts-shared-props) with HorizontalBar
 
 ```typescript
 interface VerticalBarChartLineSeries {
+  id?: string;
   values: number[];
   legendId: string;
   dashed?: boolean;
@@ -119,6 +131,7 @@ A pie/donut chart for displaying proportional data.
 
 ```typescript
 interface PieChartDatum {
+  id?: string;
   value: number;
   legendId: string;
 }
@@ -156,6 +169,7 @@ A radar/spider chart for multi-dimensional data visualization.
 
 ```typescript
 interface RadarChartSeries {
+  id?: string;
   values: number[];
   legendId: string;
 }

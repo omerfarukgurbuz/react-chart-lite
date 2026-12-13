@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Optional stable datum and series IDs to preserve element identity during data reordering.
+- Real Chromium demo regression tests at desktop and mobile viewport sizes, and a packed-package Next.js App Router consumer check.
+
+### Fixed
+- Draw signed bars relative to zero and validate numeric domains and grid intervals.
+- Preserve small positive pie slices with adaptive padding and avoid overflow when calculating slice proportions.
+- Skip missing or non-finite line and radar points rather than displaying invented zero values.
+- Align vertical bar, line, grid and category label layouts; clamp tooltips within plot bounds.
+- Restore keyboard focus indicators and legend keyboard interaction; apply unstyled mode consistently to shared chart parts.
+
+### Changed
+- Isolate tooltip updates from the chart render tree and coalesce pointer updates with animation frames.
+- Bound staggered animation delays and respect reduced-motion preferences.
+- Extract vertical rendering helpers, shared tooltip handlers and independent shared grid styles.
+
 ## [2.0.1] - 2026-12-13
 
 ### Documentation
