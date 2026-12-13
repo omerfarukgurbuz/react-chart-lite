@@ -65,5 +65,7 @@ jobs:
           touch pages/.nojekyll
           git -C pages add -A
           git -C pages commit -m "deploy: build demo from $GITHUB_SHA"
-          git -C pages push origin HEAD:refs/heads/pages-build
+          # Replace only the temporary staging ref, with a lease against its observed head.
+          staged=$(git -C pages ls-remote origin refs/heads/pages-build | cut -f1)
+          git -C pages push --force-with-lease=refs/heads/pages-build:"$staged" origin HEAD:refs/heads/pages-build
           git -C pages rev-parse HEAD
