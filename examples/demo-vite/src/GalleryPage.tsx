@@ -94,6 +94,100 @@ const trend: VerticalBarChartProps = {
   showTooltip: true,
 }
 
+const orders: VerticalBarChartProps = {
+  data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((category, i) => ({
+    category, bars: [{ legendId: 'orders', value: [28, 42, 35, 58, 72, 64, 49][i] }],
+  })),
+  legends: [{ id: 'orders', label: 'Orders', color: blue }],
+  showValues: true, showLegend: false, showTooltip: true, animated: false,
+  chartHeight: 224, scale: { min: 0, max: 80, intervals: 4 },
+}
+const expenses: VerticalBarChartProps = {
+  ...revenue,
+  legends: revenue.legends.slice(0, 2),
+  showLine: false, lineSeries: [],
+  barSpacing: 4, categorySpacing: 12, gridLineVariant: 'solid',
+}
+const regions: HorizontalBarChartProps = {
+  data: ['Europe', 'Asia', 'Americas', 'Africa'].map((category, i) => ({
+    category, bars: [
+      { legendId: 'actual', value: [82, 64, 70, 34][i] },
+      { legendId: 'goal', value: [90, 70, 65, 45][i] },
+    ],
+  })),
+  legends: [
+    { id: 'actual', label: 'Actual', color: teal },
+    { id: 'goal', label: 'Goal', color: slate },
+  ],
+  barHeight: 14, barSpacing: 4, categorySpacing: 14,
+  scale: { min: 0, max: 100, intervals: 4 },
+  showTooltip: true, animated: false,
+}
+const compactBars: HorizontalBarChartProps = {
+  ...channels, showLegend: false, showGrid: false, showValueGrid: false,
+  showBaselineAxis: false, showLeftAxis: false,
+  barHeight: 18, categorySpacing: 12,
+}
+const conversion: VerticalBarChartProps = {
+  ...trend,
+  legends: [{ id: 'conversion', label: 'Conversion rate', color: teal }],
+  lineSeries: [{ legendId: 'conversion', values: [2, 3, 2.5, 4, 3.5, 5] }],
+  scale: { min: 0, max: 6, intervals: 3 }, showLinePoints: true,
+}
+const cleanTrend: VerticalBarChartProps = {
+  ...trend, showGrid: false, showValueGrid: false, showLinePoints: false,
+  showBaselineAxis: false, showLeftAxis: false, lineWidth: 3,
+}
+const budget = {
+  ...traffic,
+  data: [48, 25, 15, 12].map((value, i) => ({ value, legendId: ['staff', 'product', 'marketing', 'other'][i] })),
+  legends: [
+    { id: 'staff', label: 'Staff', color: '#2563eb' },
+    { id: 'product', label: 'Product', color: '#0891b2' },
+    { id: 'marketing', label: 'Marketing', color: '#7c3aed' },
+    { id: 'other', label: 'Other', color: '#64748b' },
+  ],
+  padAngle: 2,
+}
+const completion = {
+  ...donut,
+  data: [{ legendId: 'done', value: 76 }, { legendId: 'remaining', value: 24 }],
+  legends: [{ id: 'done', label: 'Complete', color: teal }, { id: 'remaining', label: 'Remaining', color: '#cbd5e1' }],
+  innerRadiusRatio: 0.78,
+}
+const browserShare = {
+  ...traffic,
+  data: [62, 20, 11, 7].map((value, i) => ({ value, legendId: ['chrome', 'safari', 'firefox', 'other'][i] })),
+  legends: [
+    { id: 'chrome', label: 'Chrome', color: blue },
+    { id: 'safari', label: 'Safari', color: teal },
+    { id: 'firefox', label: 'Firefox', color: amber },
+    { id: 'other', label: 'Other', color: slate },
+  ],
+  innerRadiusRatio: 0.42, padAngle: 3, showLabels: false,
+}
+const skills = {
+  ...radar,
+  axes: ['React', 'TypeScript', 'Testing', 'CSS', 'Accessibility', 'Tooling'],
+  legends: [{ id: 'skills', label: 'Skill level', color: blue, fillOpacity: 0.23 }],
+  series: [{ legendId: 'skills', values: [9, 8, 6, 8, 7, 8] }],
+  dotRadius: 4,
+}
+const benchmarks = {
+  ...radar,
+  axes: ['Latency', 'Memory', 'Size', 'Speed', 'Stability', 'Coverage'],
+  legends: [...radar.legends, { id: 'baseline', label: 'Baseline', color: amber, fillOpacity: 0.08 }],
+  series: [
+    { legendId: 'current', values: [8, 7, 9, 8, 6, 7] },
+    { legendId: 'target', values: [9, 9, 8, 9, 9, 8] },
+    { legendId: 'baseline', values: [5, 6, 7, 5, 6, 5] },
+  ],
+}
+const minimalRadar = {
+  ...radar, showGrid: false, showLegend: false, strokeWidth: 2, dotRadius: 2,
+  legends: [radar.legends[0]], series: [radar.series[0]],
+}
+
 function exampleCode(component: string, props: object) {
   return 'import { ' + component + " } from 'react-chart-lite'\n\n" +
     "import type { ComponentProps } from 'react'\n\n" +
@@ -130,6 +224,18 @@ const examples: Example[] = [
   { name: 'Traffic mix', description: 'A compact ring with separated segments.', component: 'PieChart', category: 'Pie & donut', props: donut, preview: <PieChart {...donut} /> },
   { name: 'Product scorecard', description: 'Compare performance across five dimensions.', component: 'RadarChart', category: 'Radar', props: radar, preview: <RadarChart {...radar} /> },
   { name: 'Audience growth', description: 'Line-only mode with two trend series.', component: 'VerticalBarChart', category: 'Line', props: trend, preview: <VerticalBarChart {...trend} /> },
+  { name: 'Daily orders', description: 'Single-series columns with value labels.', component: 'VerticalBarChart', category: 'Bar', props: orders, preview: <VerticalBarChart {...orders} /> },
+  { name: 'Revenue and cost', description: 'Grouped bars with a solid grid.', component: 'VerticalBarChart', category: 'Bar', props: expenses, preview: <VerticalBarChart {...expenses} /> },
+  { name: 'Regional targets', description: 'Compare two series across regions.', component: 'HorizontalBarChart', category: 'Bar', props: regions, preview: <HorizontalBarChart {...regions} /> },
+  { name: 'Channel ranking', description: 'Compact bars without grid or axes.', component: 'HorizontalBarChart', category: 'Bar', props: compactBars, preview: <HorizontalBarChart {...compactBars} /> },
+  { name: 'Conversion trend', description: 'Single line with visible data points.', component: 'VerticalBarChart', category: 'Line', props: conversion, preview: <VerticalBarChart {...conversion} /> },
+  { name: 'Minimal trends', description: 'Two clean lines without grid or axes.', component: 'VerticalBarChart', category: 'Line', props: cleanTrend, preview: <VerticalBarChart {...cleanTrend} /> },
+  { name: 'Budget allocation', description: 'Separated slices using a different palette.', component: 'PieChart', category: 'Pie & donut', props: budget, preview: <PieChart {...budget} /> },
+  { name: 'Task completion', description: 'Two-part progress ring.', component: 'PieChart', category: 'Pie & donut', props: completion, preview: <PieChart {...completion} /> },
+  { name: 'Browser share', description: 'Wide donut segments with hover labels.', component: 'PieChart', category: 'Pie & donut', props: browserShare, preview: <PieChart {...browserShare} /> },
+  { name: 'Developer skill profile', description: 'Single-series radar with six axes.', component: 'RadarChart', category: 'Radar', props: skills, preview: <RadarChart {...skills} /> },
+  { name: 'Benchmark comparison', description: 'Three series on six dimensions.', component: 'RadarChart', category: 'Radar', props: benchmarks, preview: <RadarChart {...benchmarks} /> },
+  { name: 'Minimal scorecard', description: 'A radar without grid or legend.', component: 'RadarChart', category: 'Radar', props: minimalRadar, preview: <RadarChart {...minimalRadar} /> },
 ]
 const categories: Category[] = ['All', 'Bar', 'Line', 'Pie & donut', 'Radar']
 
