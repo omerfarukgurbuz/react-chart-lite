@@ -168,7 +168,6 @@
   cursor: pointer;
   border: 0;
   text-align: center;
-  outline: none;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -315,3 +314,5 @@
   .chart--animated .chart__bar { animation: none !important; height: var(--bar-height, 100%); }
   .chart__bar, .chart__bar--dimmed, .chart__line--dimmed, .chart__dot--dimmed { transition: none; }
 }
+
+.chart__bar:focus-visible { outline: 2px solid var(--rcl-text-primary, #1b1b1b); outline-offset: 2px; }

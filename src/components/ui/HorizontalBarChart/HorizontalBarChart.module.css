@@ -198,7 +198,6 @@
   cursor: pointer;
   border: 0;
   text-align: left;
-  outline: none;
 }
 .chart__bar-value {
   position: absolute;
@@ -252,3 +251,5 @@
   .chart--animated .chart__bar { animation: none !important; width: var(--bar-width, 100%); }
   .chart__bar, .chart__bar--dimmed { transition: none; }
 }
+
+.chart__bar:focus-visible { outline: 2px solid var(--rcl-text-primary, #1b1b1b); outline-offset: 2px; }

@@ -9,6 +9,7 @@ import type { HorizontalBarChartProps, ChartBar } from './HorizontalBarChart.typ
 import { useBarChartCore } from '../shared/bar/useBarChartCore';
 import { getBarGeometry } from '@/utils/scale';
 import { ChartTooltip } from '../shared/chart/parts/ChartTooltip';
+import { useChartTooltipHandlers } from '@/hooks/useChartTooltipHandlers';
 import { classNames } from '@/utils/classNames';
 
 /** classNames moved to '@/utils/classNames' */
@@ -232,35 +233,12 @@ function HorizontalBarChart({
         );
   }, [unstyled, className, classes?.root, animated, gridVariantClass, showGrid, showBaselineAxis, showLeftAxis]);
 
-  // Unified tooltip handlers using data-tooltip
-  const handleEnterOrMove = useCallback((evt: React.MouseEvent<HTMLElement>) => {
-    const el = evt.currentTarget as Element;
-    const content = el.getAttribute('data-tooltip') || '';
-    if (content) {
-      tooltip.showAtEvent(evt as unknown as React.MouseEvent, content, bodyRef.current);
-    }
-  }, [tooltip, bodyRef]);
-
-  const handleLeave = useCallback(() => {
-    tooltip.hide();
-  }, [tooltip]);
-
-  const handleFocus = useCallback((evt: React.FocusEvent<HTMLElement>) => {
-    const el = evt.currentTarget as Element;
-    const content = el.getAttribute('data-tooltip') || '';
-    if (content) {
-      tooltip.showAtElement(el, content, bodyRef.current);
-    }
-  }, [tooltip, bodyRef]);
-
-  const handleBlur = useCallback(() => {
-    tooltip.hide();
-  }, [tooltip]);
+  const { onMove: handleEnterOrMove, onFocus: handleFocus, onLeave: handleLeave, onBlur: handleBlur } = useChartTooltipHandlers(tooltip, bodyRef);
 
   return (
     <div className={containerClasses} id={chartId} style={style}>
       {/* Chart header with title, subtitle, and icon */}
-      <ChartHeader 
+      <ChartHeader unstyled={unstyled} 
         variant="horizontal" 
         iconSrc={iconSrc} 
         title={title} 
@@ -270,7 +248,7 @@ function HorizontalBarChart({
       <div className={unstyled ? classes?.container : classNames(styles.chart__container, classes?.container)}>
         <div className={unstyled ? classes?.body : classNames(styles.chart__body, classes?.body)} ref={bodyRef}>
           {/* Background grid lines */}
-          <ValueGrid
+          <ValueGrid unstyled={unstyled}
             variant="horizontalBar"
             orientation="vertical"
             show={showGrid && showValueGrid}
@@ -344,7 +322,7 @@ function HorizontalBarChart({
       </div>
 
       {/* Chart legend */}
-      <SharedLegend
+      <SharedLegend unstyled={unstyled}
         variant="horizontal"
         show={showLegend}
         items={legends}

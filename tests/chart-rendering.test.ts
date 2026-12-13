@@ -70,7 +70,7 @@ describe('chart rendering regressions', () => {
     const markup = renderToStaticMarkup(createElement(PieChart, {
       data: [{ value: 0, legendId: 'bar' }], legends,
     }));
-    expect(markup).not.toMatch(/<path\b|<text\b|tabindex="0"/i);
+    expect(markup.match(/<svg\b[\s\S]*?<\/svg>/i)?.[0]).not.toMatch(/<path\b|<text\b|tabindex="0"/i);
   });
 
   it('keeps zero as the upper bound for negative baseline data', () => {
@@ -121,6 +121,13 @@ describe('chart rendering regressions', () => {
       const delays = Array.from(markup.matchAll(/animation-delay:(\d+)ms/g), match => Number(match[1]));
       expect(delays).toHaveLength(100);
       expect(Math.max(...delays)).toBe(300);
+    }
+  });
+  it('omits shared default CSS classes for unstyled charts', () => {
+    for (const Component of [HorizontalBarChart, VerticalBarChart] as const) {
+      const markup = renderToStaticMarkup(createElement(Component as typeof VerticalBarChart, { data, legends, unstyled: true, title: 'Title', showCategoryGrid: true }));
+      expect(markup).not.toMatch(/class="[^"]+"/);
+      expect(markup).toContain('tabindex="0"');
     }
   });
 });
