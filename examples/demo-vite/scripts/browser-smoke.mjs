@@ -61,6 +61,18 @@ try {
     await radar.locator('svg circle[tabindex="0"]').first().focus();
     await radar.getByRole('status').waitFor({ state: 'visible' });
     assert.match(await radar.getByRole('status').textContent(), /Current.*Speed.*8/);
+    const search = page.getByRole('searchbox', { name: 'Search examples' });
+    await search.fill('Net cash flow');
+    assert.equal(await page.locator('article.demo-card').count(), 1);
+    assert.equal(await card('Net cash flow').locator('button[data-tooltip]').count(), 6);
+    await search.fill('no-example-match');
+    await page.getByText('No matching examples').waitFor();
+    await page.getByRole('button', { name: 'Reset filters' }).click();
+    assert.equal(await page.locator('article.demo-card').count(), 22);
+    await page.getByRole('button', { name: /^Pie & donut/ }).click();
+    assert.equal(await page.locator('article.demo-card').count(), 6);
+    assert.equal(await card('Small segments').locator('svg path[tabindex="0"]').count(), 4);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), 'Gallery must not overflow horizontally');
     assert.deepEqual(errors, [], 'Unexpected browser runtime errors');
     console.log('Demo smoke test passed at ' + width + 'px');
     await page.close();

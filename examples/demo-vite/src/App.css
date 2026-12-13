@@ -18,7 +18,7 @@
 }
 .demo-shell a { text-decoration: none; }
 .demo-shell button { cursor: pointer; }
-.demo-shell :focus-visible { outline: 2px solid var(--demo-accent); outline-offset: 3px; }
+.demo-shell :where(a, button, input, summary, pre):focus-visible { outline: 2px solid var(--demo-accent); outline-offset: 3px; }
 .demo-topbar { background: #fff; border-bottom: 1px solid var(--demo-line); }
 .demo-topbar-inner { max-width: 1200px; margin: auto; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
 .demo-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 750; letter-spacing: -.03em; white-space: nowrap; }
@@ -97,12 +97,45 @@
   .demo-advanced { flex-direction: column; align-items: flex-start; }
 }
 
-/* The public demo uses the published package, which may predate the slice
-   focus fix. Keep the same behavior here until that version is released. */
-.demo-shell svg[aria-label="Pie chart"] path[tabindex]:focus {
-  outline: none;
-  stroke: var(--rcl-pie-focus-color, #0f172a);
-  stroke-width: 3px;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
+
+/* Gallery presentation; the library owns all chart geometry and focus styles. */
+.demo-shell { --demo-bg: #f7f8fa; --demo-ink: #172033; --demo-muted: #5c687b; --demo-line: #e2e6ed; --demo-accent: #4338ca; }
+.demo-topbar { position: sticky; top: 0; z-index: 20; background: rgb(255 255 255 / 95%); backdrop-filter: blur(12px); }
+.demo-topbar-inner { max-width: 1320px; padding-top: 14px; padding-bottom: 14px; }
+.demo-main { max-width: 1320px; }
+.demo-version { display: inline-flex; align-items: center; border: 1px solid var(--demo-line); background: #f8fafc; color: var(--demo-muted); font: 600 11px/1.3 var(--rcl-font-family); padding: 4px 7px; border-radius: 5px; letter-spacing: 0; }
+.demo-hero { grid-template-columns: minmax(0,1.15fr) minmax(0, .85fr); gap: 48px; padding: 62px 0 50px; }
+.demo-hero h1 { font-size: clamp(38px,5vw,66px); }
+.demo-hero h1 span { color: var(--demo-accent); }
+.demo-eyebrow { display: flex; align-items: center; gap: 7px; }
+.demo-status-dot,.demo-live i { background: #159669; width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.demo-install { padding: 24px; border-radius: 14px; box-shadow: 0 10px 36px rgb(15 23 42 / 5%); }
+.demo-install-heading,.demo-card-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.demo-command { background: #182136; border-color: #182136; color: #f4f7ff; padding: 13px; }
+.demo-command .demo-copy { color: #e2e8f0; background: #26334c; border-color: #41506c; }
+.demo-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; padding: 12px 0 18px; margin-bottom: 10px; border-bottom: 1px solid var(--demo-line); }
+.demo-stats strong { display: block; font-size: 24px; letter-spacing: -.04em; line-height: 1.25; font-weight: 700; }
+.demo-stats span { display: block; font-size: 11px; color: var(--demo-muted); margin-top: 3px; }
+#examples { scroll-margin-top: 75px; }
+.demo-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 0; }
+.demo-filters { margin: 0; gap: 6px; }
+.demo-filters button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; }
+.demo-filters button span { font-size: 11px; font-variant-numeric: tabular-nums; opacity: .75; }
+.demo-filters button[aria-pressed="true"] { background: #222a3d; border-color: #222a3d; color: #fff; }
+.demo-search { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid var(--demo-line); border-radius: 8px; color: var(--demo-muted); padding: 8px 10px; min-width: 0; }
+.demo-search input { width: 150px; min-width: 0; background: transparent; border: 0; font-size: 13px; color: var(--demo-ink); }
+.demo-search:focus-within { border-color: var(--demo-accent); }
+.demo-grid { gap: 20px; }
+.demo-card { border-radius: 14px; box-shadow: 0 3px 12px rgb(15 23 42 / 4%); }
+.demo-card-header { min-height: 108px; padding: 20px 20px 8px; }
+.demo-kind { text-transform: none; letter-spacing: 0; background: #eef0ff; padding: 4px 8px; border-radius: 5px; }
+.demo-live { display: inline-flex; align-items: center; gap: 5px; color: var(--demo-muted); font-size: 11px; }
+.demo-live i { width: 5px; height: 5px; }
+.demo-card-header h3 { margin-top: 8px; }
+.demo-preview { margin: 0 12px 12px; border: 1px solid #edf0f4; border-radius: 9px; min-height: 342px; padding: 8px; background: #fff; }
+.demo-code summary { min-height: 48px; }
+.demo-empty { grid-column: 1/-1; padding: 44px 20px; text-align: center; border: 1px dashed var(--demo-line); border-radius: 12px; background: #fff; }
+.demo-empty p { margin: 8px 0 16px; color: var(--demo-muted); }
+@media (max-width: 900px) { .demo-toolbar { align-items: stretch; flex-direction: column; } .demo-search input { width: 100%; } }
+@media (max-width: 800px) { .demo-hero { grid-template-columns: 1fr; gap: 24px; padding: 36px 0; } }
+@media (max-width: 480px) { .demo-topbar { position: static; } .demo-topbar-inner { gap: 12px; } .demo-hero h1 { font-size: 40px; } .demo-install { padding: 16px; } .demo-card-header { padding: 16px 16px 8px; } .demo-preview { margin: 0 6px 8px; padding: 2px; min-height: 290px; } .demo-filters button { padding: 7px 9px; } #examples { scroll-margin-top: 16px; } }

@@ -6,6 +6,8 @@ import {
 import './App.css'
 
 const AdvancedGallery = lazy(() => import('./App'))
+const installCommand = 'npm install react-chart-lite'
+const version = '2.1.0'
 const repository = 'https://github.com/omerfarukgurbuz/react-chart-lite'
 const blue = '#4f46e5'
 const teal = '#0d9488'
@@ -188,10 +190,37 @@ const minimalRadar = {
   legends: [radar.legends[0]], series: [radar.series[0]],
 }
 
+const signed: VerticalBarChartProps = {
+  data: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'].map((category, i) => ({
+    id: category, category, bars: [{ legendId: 'change', value: [-32, 18, -15, 42, 28, -8][i] }],
+  })),
+  legends: [{ id: 'change', label: 'Net cash flow', color: teal }],
+  chartHeight: 224, showTooltip: true, showValues: true, animated: false,
+  scale: { min: -50, max: 50, intervals: 4 },
+}
+const signedHorizontal: HorizontalBarChartProps = {
+  data: ['Europe', 'Asia', 'Americas', 'Africa'].map((category, i) => ({
+    id: category, category, bars: [{ legendId: 'delta', value: [36, -24, 18, -12][i] }],
+  })),
+  legends: [{ id: 'delta', label: 'Net growth', color: blue }],
+  scale: { min: -40, max: 40, intervals: 4 },
+  showTooltip: true, showValues: true, animated: false, barHeight: 26, categorySpacing: 14,
+}
+const smallSlices = {
+  ...traffic,
+  data: [70, 24, 5, 1].map((value, i) => ({ legendId: traffic.legends[i].id, value })),
+  innerRadiusRatio: 0.62, padAngle: 5, showLabels: false,
+}
+const sparseTrend: VerticalBarChartProps = {
+  ...trend,
+  legends: [trend.legends[0]],
+  lineSeries: [{ legendId: 'active', values: [32, 46, Number.NaN, 65, 72, 85] }],
+}
+
 function exampleCode(component: string, props: object) {
   return 'import { ' + component + " } from 'react-chart-lite'\n\n" +
     "import type { ComponentProps } from 'react'\n\n" +
-    'const props: ComponentProps<typeof ' + component + '> = ' + JSON.stringify(props, null, 2) + '\n\n' +
+    'const props: ComponentProps<typeof ' + component + '> = ' + JSON.stringify(props, (_key, value) => typeof value === 'number' && !Number.isFinite(value) ? '__RCL_NAN__' : value, 2).replaceAll('"__RCL_NAN__"', 'Number.NaN') + '\n\n' +
     'export default function Example() {\n  return <' + component + ' {...props} />\n}\n'
 }
 
@@ -235,6 +264,10 @@ const examples: Example[] = [
   { name: 'Browser share', description: 'Wide donut segments with hover labels.', component: 'PieChart', category: 'Pie & donut', props: browserShare, preview: <PieChart {...browserShare} /> },
   { name: 'Developer skill profile', description: 'Single-series radar with six axes.', component: 'RadarChart', category: 'Radar', props: skills, preview: <RadarChart {...skills} /> },
   { name: 'Benchmark comparison', description: 'Three series on six dimensions.', component: 'RadarChart', category: 'Radar', props: benchmarks, preview: <RadarChart {...benchmarks} /> },
+  { name: 'Net cash flow', description: 'Positive and negative columns share a zero baseline.', component: 'VerticalBarChart', category: 'Bar', props: signed, preview: <VerticalBarChart {...signed} /> },
+  { name: 'Regional growth', description: 'Diverging horizontal bars for signed comparisons.', component: 'HorizontalBarChart', category: 'Bar', props: signedHorizontal, preview: <HorizontalBarChart {...signedHorizontal} /> },
+  { name: 'Small segments', description: 'Adaptive slice padding preserves a one-percent segment.', component: 'PieChart', category: 'Pie & donut', props: smallSlices, preview: <PieChart {...smallSlices} /> },
+  { name: 'Incomplete time series', description: 'Missing values leave a gap instead of inventing a zero.', component: 'VerticalBarChart', category: 'Line', props: sparseTrend, preview: <VerticalBarChart {...sparseTrend} /> },
   { name: 'Minimal scorecard', description: 'A radar without grid or legend.', component: 'RadarChart', category: 'Radar', props: minimalRadar, preview: <RadarChart {...minimalRadar} /> },
 ]
 const categories: Category[] = ['All', 'Bar', 'Line', 'Pie & donut', 'Radar']
@@ -244,7 +277,7 @@ function ExampleCard({ example }: { example: Example }) {
   return (
     <article className="demo-card">
       <header className="demo-card-header">
-        <span className="demo-kind">{example.category}</span>
+        <div className="demo-card-meta"><span className="demo-kind">{example.category}</span><span className="demo-live"><i /> Interactive</span></div>
         <h3>{example.name}</h3>
         <p>{example.description}</p>
       </header>
@@ -265,14 +298,15 @@ function ExampleCard({ example }: { example: Example }) {
 export default function GalleryPage() {
   const [category, setCategory] = useState<Category>('All')
   const [advanced, setAdvanced] = useState(false)
-  const visible = examples.filter(example => category === 'All' || example.category === category)
+  const [query, setQuery] = useState('')
+  const visible = examples.filter(example => (category === 'All' || example.category === category) && [example.name, example.description, example.component].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <div className="demo-shell">
       <header className="demo-topbar">
         <div className="demo-topbar-inner">
           <a className="demo-brand" href="#" aria-label="React Chart Lite home">
             <span className="demo-mark" aria-hidden="true"><i /><i /><i /></span>
-            React Chart Lite
+            React Chart Lite <span className="demo-version">v{version}</span>
           </a>
           <nav aria-label="Project links">
             <a href={repository + '/blob/main/docs/api.md'}>Docs</a>
@@ -284,27 +318,32 @@ export default function GalleryPage() {
       <main className="demo-main">
         <section className="demo-hero">
           <div>
-            <p className="demo-eyebrow">OPEN SOURCE / REACT + TYPESCRIPT</p>
-            <h1>Make your data<br />easy to understand.</h1>
-            <p className="demo-intro">Lightweight, customizable charts for React. Explore live examples and copy the code to get started.</p>
+            <p className="demo-eyebrow"><span className="demo-status-dot" /> OPEN SOURCE / REACT + TYPESCRIPT</p>
+            <h1>Small library.<br /><span>Clearer data.</span></h1>
+            <p className="demo-intro">Build accessible, customizable charts without a heavyweight charting framework. Explore real components, then copy the React code.</p>
             <div className="demo-actions">
               <a className="demo-primary" href="#examples">Explore examples ↓</a>
               <a className="demo-secondary" href={repository + '#quick-start'}>Quick start ↗</a>
             </div>
           </div>
           <div className="demo-install">
-            <span className="demo-install-label">GET STARTED</span>
-            <div className="demo-command"><code>npm install react-chart-lite</code><CopyButton value="npm install react-chart-lite" /></div>
+            <div className="demo-install-heading"><span className="demo-install-label">INSTALL IN YOUR PROJECT</span><span className="demo-version">v{version}</span></div>
+            <div className="demo-command"><code>{installCommand}</code><CopyButton value={installCommand} /></div>
+            <div className="demo-stats"><div><strong>{examples.length}</strong><span>Live examples</span></div><div><strong>4</strong><span>Components</span></div><div><strong>0</strong><span>Extra runtime deps</span></div></div>
             <p>MIT license · React 18 &amp; 19 · TypeScript</p>
           </div>
         </section>
         <section id="examples" aria-labelledby="examples-heading">
           <div className="demo-section-title"><div><h2 id="examples-heading">Chart examples</h2><p>Interactive previews built with the actual library.</p></div><span aria-live="polite">{visible.length} examples</span></div>
-          <div className="demo-filters" role="group" aria-label="Filter chart examples">
-            {categories.map(item => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
+          <div className="demo-toolbar">
+            <div className="demo-filters" role="group" aria-label="Filter chart examples">
+              {categories.map(item => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}<span>{item === 'All' ? examples.length : examples.filter(example => example.category === item).length}</span></button>)}
+            </div>
+            <label className="demo-search"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" /></svg><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search examples" aria-label="Search examples" /></label>
           </div>
           <div className="demo-grid">
             {visible.map(example => <ExampleCard key={example.name} example={example} />)}
+            {visible.length === 0 && <div className="demo-empty"><strong>No matching examples</strong><p>Try another search or chart type.</p><button type="button" className="demo-secondary" onClick={() => { setQuery(''); setCategory('All') }}>Reset filters</button></div>}
           </div>
         </section>
         <section className="demo-advanced">

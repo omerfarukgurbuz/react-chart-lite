@@ -138,7 +138,7 @@ export default function App() {
 
 For CSS variables, class overrides and shared types, see the [API and styling reference](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md).
 
-Charts are intended for finite numeric data. Supply a valid scale with `max > min` and a positive integer `intervals` when overriding automatic scaling. Bar charts use the configured minimum as their baseline; they are not a diverging signed-bar implementation. Provide a text or table alternative where a chart conveys essential information, and verify contrast and accessibility in your application.
+Charts are intended for finite numeric data. Supply a valid scale with `max > min` and a positive integer `intervals` when overriding automatic scaling. Bar charts support signed values and use a zero baseline clamped to the configured domain. Optional stable datum IDs preserve element identity when data is reordered. Provide a text or table alternative where a chart conveys essential information, and verify contrast and accessibility in your application.
 
 ## Development
 
