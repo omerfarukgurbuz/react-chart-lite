@@ -16,6 +16,7 @@ import type {
 } from './VerticalBarChart.types';
 import { useBarChartCore } from '../shared/bar/useBarChartCore';
 import { getBarGeometry, type ChartScale } from '@/utils/scale';
+import { ChartTooltip } from '../shared/chart/parts/ChartTooltip';
 import { classNames } from '@/utils/classNames';
 
 // ==================== UTILITY FUNCTIONS ====================
@@ -211,7 +212,7 @@ const renderBars = (
           padding: 0,
           animationDuration: animated ? `${animationDuration}ms` : '0ms',
           animationDelay: animated
-            ? `${categoryIndex * 100 + barIndex * 50}ms`
+            ? `${Math.min(300, categoryIndex * 100 + barIndex * 50)}ms`
             : '0ms',
         };
 
@@ -282,7 +283,7 @@ function VerticalBarChart({
   iconSrc,
   showLegend = true,
   barSpacing = 2,
-  categorySpacing = 8,
+  categorySpacing: requestedCategorySpacing = 8,
   showGrid = true,
   showValueGrid = true,
   showCategoryGrid = false,
@@ -290,7 +291,7 @@ function VerticalBarChart({
   showValues = false,
   animated = true,
   animationDuration = 500,
-  chartHeight = 368,
+  chartHeight: requestedChartHeight = 368,
   className = '',
   id,
   onBarClick,
@@ -307,6 +308,7 @@ function VerticalBarChart({
   classes,
 }: VerticalBarChartProps) {
   // ==================== HOOKS & STATE ====================
+  const chartHeight = Number.isFinite(requestedChartHeight) && requestedChartHeight > 0 ? requestedChartHeight : 368;
   
   // Resolve standardized axis props
   const showBaselineAxisResolved = (showBaselineAxis ?? true);
@@ -316,6 +318,8 @@ function VerticalBarChart({
   const chartId = id ?? reactId;
   const columnsRef = useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState(0);
+  const requestedGap = Number.isFinite(requestedCategorySpacing) ? Math.max(0, requestedCategorySpacing) : 8;
+  const categorySpacing = containerWidth > 0 && data.length > 1 ? Math.min(requestedGap, containerWidth / data.length / 2) : requestedGap;
   const additionalScaleValues = useMemo(() => (
     showLine ? lineSeries.flatMap(series => series.values.slice(0, data.length)) : []
   ), [showLine, lineSeries, data.length]);
@@ -462,11 +466,7 @@ function VerticalBarChart({
               unstyled,
               classes
             )}
-            {showTooltip && tooltip.state.visible && (
-              <div className={unstyled ? classes?.tooltip : classNames(styles.chart__tooltip, classes?.tooltip)} style={{ left: tooltip.state.x, top: tooltip.state.y }} role="status" aria-live="polite">
-                {tooltip.state.content}
-              </div>
-            )}
+            {showTooltip && <ChartTooltip tooltip={tooltip} className={unstyled ? classes?.tooltip : classNames(styles.chart__tooltip, classes?.tooltip)} />}
           </div>
         </div>
 

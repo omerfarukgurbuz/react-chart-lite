@@ -7,6 +7,7 @@ import { Legend as SharedLegend } from '../shared/chart/parts/Legend';
 import styles from './PieChart.module.css';
 import type { PieChartProps, ChartLegendItem } from './PieChart.types';
 import { polarToCartesian, buildArcPath, roundTo } from '@/utils/geometry';
+import { ChartTooltip } from '../shared/chart/parts/ChartTooltip';
 import { classNames } from '@/utils/classNames';
 
 /**
@@ -186,16 +187,7 @@ function PieChart({
               </g>
             )}
           </svg>
-          {showTooltip && tooltip.state.visible && (
-            <div
-              className={unstyled ? classes?.tooltip : classNames(styles.pie__tooltip, classes?.tooltip)}
-              style={{ left: tooltip.state.x, top: tooltip.state.y }}
-              role="status"
-              aria-live="polite"
-            >
-              {tooltip.state.content}
-            </div>
-          )}
+          {showTooltip && <ChartTooltip tooltip={tooltip} className={unstyled ? classes?.tooltip : classNames(styles.pie__tooltip, classes?.tooltip)} />}
         </div>
       </div>
       <SharedLegend
