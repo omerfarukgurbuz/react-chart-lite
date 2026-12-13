@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calculateNiceScale, getGridLines } from '@/utils/scale';
+import { calculateNiceScale, getGridLines, getBarGeometry, normalizeScale } from '@/utils/scale';
 
 describe('scale utils', () => {
   it('calculateNiceScale returns nice max and defaults', () => {
@@ -27,8 +27,8 @@ describe('scale utils', () => {
 
   it('keeps a positive scale span for values below a negative baseline', () => {
     const s = calculateNiceScale([-110, -120], undefined, { minBase: -100 });
-    expect(s.min).toBe(-100);
-    expect(s.max).toBe(0);
+    expect(s.min).toBeLessThanOrEqual(-120);
+    expect(s.max).toBe(-100);
   });
 
   it('calculateNiceScale handles large datasets without exceeding the argument limit', () => {
@@ -54,6 +54,15 @@ describe('scale utils', () => {
     expect(lines).toHaveLength(6);
     expect(lines[0].position).toBe(0);
     expect(lines.at(-1)?.position).toBe(100);
+  });
+  it('handles signed values and invalid scale parameters', () => {
+    const scale = calculateNiceScale([-50, 50]);
+    expect(scale).toMatchObject({ min: -50, max: 50 });
+    expect(getBarGeometry(-25, scale)).toEqual({ offset: 25, length: 25 });
+    expect(getBarGeometry(0, scale)).toEqual({ offset: 50, length: 0 });
+    expect(getBarGeometry(25, scale)).toEqual({ offset: 50, length: 25 });
+    expect(normalizeScale({ min: 0, max: 0, intervals: 0 })).toMatchObject({ min: 0, max: 1, intervals: 1 });
+    expect(getGridLines({ min: 0, max: 100, intervals: 100000 })).toHaveLength(101);
   });
 });
 

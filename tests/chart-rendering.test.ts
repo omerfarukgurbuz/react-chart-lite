@@ -30,7 +30,7 @@ describe('chart rendering regressions', () => {
     expect(markup).not.toContain('>90</span>');
   });
 
-  it('omits non-positive, non-finite and padding-consumed pie slices and their labels', () => {
+  it('preserves small positive pie slices and omits invalid slices', () => {
     const markup = renderToStaticMarkup(createElement(PieChart, {
       data: [
         { value: 0, legendId: 'bar' },
@@ -41,8 +41,8 @@ describe('chart rendering regressions', () => {
         { value: 99, legendId: 'line' },
       ], legends, padAngle: 5, showLegend: false,
     }));
-    expect(markup.match(/<path\b/g)).toHaveLength(1);
-    expect(markup.match(/<text\b/g)).toHaveLength(1);
+    expect(markup.match(/<path\b/g)).toHaveLength(2);
+    expect(markup.match(/<text\b/g)).toHaveLength(2);
     expect(markup).toContain('aria-label="Line: 99.0%"');
     expect(markup).not.toContain('NaN');
   });
@@ -59,10 +59,10 @@ describe('chart rendering regressions', () => {
         { value: 99, legendId: 'line' },
       ], legends, padAngle: 5, innerRadiusRatio: 0.6, showLegend: false, labelFormatter,
     }));
-    expect(markup.match(/<path\b/g)).toHaveLength(1);
-    expect(markup.match(/<text\b/g)).toHaveLength(1);
-    expect(markup.match(/tabindex="0"/gi)).toHaveLength(1);
-    expect(labelFormatter).toHaveBeenCalledTimes(1);
+    expect(markup.match(/<path\b/g)).toHaveLength(2);
+    expect(markup.match(/<text\b/g)).toHaveLength(2);
+    expect(markup.match(/tabindex="0"/gi)).toHaveLength(2);
+    expect(labelFormatter).toHaveBeenCalledTimes(2);
     expect(labelFormatter).toHaveBeenCalledWith(0.99, 99, 'Line');
   });
 
@@ -96,5 +96,22 @@ describe('chart rendering regressions', () => {
     const vertical = renderToStaticMarkup(createElement(VerticalBarChart, props));
     expect(horizontal.match(/<button[^>]+>/)?.[0]).toContain('width:50%');
     expect(vertical.match(/<button[^>]+>/)?.[0]).toContain('height:50%');
+  });
+  it('renders signed bars from the zero baseline', () => {
+    const props = { data: [{ category: 'A', bars: [-25, 0, 25].map(value => ({ value, legendId: 'bar' })) }], legends, animated: false, scale: { min: -50, max: 50, intervals: 4 } };
+    const horizontal = renderToStaticMarkup(createElement(HorizontalBarChart, props));
+    const vertical = renderToStaticMarkup(createElement(VerticalBarChart, props));
+    expect(horizontal).toContain('margin-left:25%');
+    expect(horizontal).toContain('width:0%');
+    expect(vertical).toContain('bottom:25%');
+    expect(vertical).toContain('height:0%');
+  });
+  it('does not invent zero-valued radar points for missing data', () => {
+    const markup = renderToStaticMarkup(createElement(RadarChart, {
+      axes: ['A', 'B', 'C'], legends, showGrid: false, showAxes: false,
+      series: [{ legendId: 'bar', values: [5, NaN] }],
+    }));
+    expect(markup.match(/<circle\b/g)).toHaveLength(1);
+    expect(markup).not.toMatch(/<path\b/);
   });
 });

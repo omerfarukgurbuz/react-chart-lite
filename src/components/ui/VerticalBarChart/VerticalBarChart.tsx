@@ -15,6 +15,7 @@ import type {
   ChartLegendItem,
 } from './VerticalBarChart.types';
 import { useBarChartCore } from '../shared/bar/useBarChartCore';
+import { getBarGeometry, type ChartScale } from '@/utils/scale';
 import { classNames } from '@/utils/classNames';
 
 // ==================== UTILITY FUNCTIONS ====================
@@ -114,16 +115,11 @@ const renderLineLayer = (
         const valueToY = createValueToY(chartHeight, 1, getValuePercentage);
         const categoryCenterX = createCategoryCenterX(groupWidth, categorySpacing, 1);
 
-        const points = series.values
-          .slice(0, totalCategories)
-          .map((value, idx) => ({
-            x: categoryCenterX(idx),
-            y: valueToY(value),
-          }));
-
-        const d = points.reduce((acc, p, i) => (
-          acc + (i === 0 ? `M ${p.x} ${p.y}` : ` L ${p.x} ${p.y}`)
-        ), '');
+        const points = Array.from({ length: totalCategories }, (_, idx) => {
+          const value = series.values[idx];
+          return Number.isFinite(value) ? { x: categoryCenterX(idx), y: valueToY(value) } : null;
+        });
+        const d = points.map((p, i) => p ? `${i > 0 && points[i - 1] ? 'L' : 'M'} ${p.x} ${p.y}` : '').filter(Boolean).join(' ');
 
         const legend = legendMap.get(series.legendId);
         const strokeColor = legend?.color || '#888888';
@@ -141,6 +137,7 @@ const renderLineLayer = (
               aria-hidden="true"
             />
             {showLinePoints && points.map((p, idx) => {
+              if (!p) return null;
               const categoryLabel = data[idx]?.category ?? `${idx + 1}`;
               const legendLabel = legend?.label || series.legendId;
               const valueAtPoint = series.values[idx];
@@ -177,7 +174,7 @@ const renderLineLayer = (
 const renderBars = (
   data: VerticalBarChartProps['data'],
   barSpacing: number,
-  getValuePercentage: (value: number) => number,
+  scale: ChartScale,
   showValues: boolean,
   animated: boolean,
   animationDuration: number,
@@ -200,7 +197,7 @@ const renderBars = (
       aria-label={item.category}
     >
       {item.bars.map((bar, barIndex) => {
-        const height = getValuePercentage(bar.value);
+        const { length: height, offset } = getBarGeometry(bar.value, scale);
         const legend = (legendMap as Map<string, ChartLegendItem>).get(bar.legendId);
         const color = legend?.color || '#999999';
 
@@ -208,6 +205,10 @@ const renderBars = (
           ['--bar-height']?: string;
         } = {
           backgroundColor: color,
+          bottom: `${offset}%`,
+          position: 'relative',
+          minHeight: 0,
+          padding: 0,
           animationDuration: animated ? `${animationDuration}ms` : '0ms',
           animationDelay: animated
             ? `${categoryIndex * 100 + barIndex * 50}ms`
@@ -425,7 +426,7 @@ function VerticalBarChart({
             {renderBars(
               data,
               barSpacing,
-              getValuePercentage,
+              calculatedScale,
               showValues,
               animated,
               animationDuration,
