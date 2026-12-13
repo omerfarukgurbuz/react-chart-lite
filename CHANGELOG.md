@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-13
+
 ### Added
 - Optional stable datum and series IDs to preserve element identity during data reordering.
 - Real Chromium demo regression tests at desktop and mobile viewport sizes, and a packed-package Next.js App Router consumer check.
