@@ -7,6 +7,7 @@ import { ValueGrid } from '../shared/chart/parts/ValueGrid';
 import styles from './HorizontalBarChart.module.css';
 import type { HorizontalBarChartProps, ChartBar } from './HorizontalBarChart.types';
 import { useBarChartCore } from '../shared/bar/useBarChartCore';
+import { getBarGeometry } from '@/utils/scale';
 import { classNames } from '@/utils/classNames';
 
 /** classNames moved to '@/utils/classNames' */
@@ -49,6 +50,7 @@ const BarComponent: React.FC<{
   barSpacing: number;
   color: string;
   width: number;
+  offset: number;
   ariaLabel: string;
   titleText: string;
   isDimmed: boolean;
@@ -72,6 +74,7 @@ const BarComponent: React.FC<{
   barSpacing,
   color,
   width,
+  offset,
   ariaLabel,
   titleText,
   isDimmed,
@@ -118,7 +121,7 @@ const BarComponent: React.FC<{
               classes?.bar
             )
         }
-        style={barStyle}
+        style={{ ...barStyle, marginLeft: `${offset}%`, flexShrink: 0, minWidth: 0, padding: 0 }}
         onClick={handleClick}
         onMouseEnter={onEnterOrMove}
         onMouseMove={onEnterOrMove}
@@ -185,7 +188,6 @@ function HorizontalBarChart({
     legendMap, 
     calculatedScale, 
     gridLines, 
-    getValuePercentage,
     tooltip, 
     bodyRef, 
     hoveredLegendId, 
@@ -293,7 +295,7 @@ function HorizontalBarChart({
                   {item.bars.map((bar, barIndex) => {
                     const legend = legendMap.get(bar.legendId);
                     const color = legend?.color || '#999999';
-                    const width = getValuePercentage(bar.value);
+                    const { length: width, offset } = getBarGeometry(bar.value, calculatedScale);
                     const ariaLabel = legend 
                       ? `${item.category} - ${legend.label}: ${bar.value}` 
                       : `${item.category}: ${bar.value}`;
@@ -312,6 +314,7 @@ function HorizontalBarChart({
                           barSpacing={barSpacing}
                           color={color}
                           width={width}
+                           offset={offset}
                           ariaLabel={ariaLabel}
                           titleText={titleText}
                           isDimmed={isDimmed}

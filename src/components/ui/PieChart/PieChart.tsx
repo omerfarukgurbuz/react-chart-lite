@@ -39,29 +39,34 @@ function PieChart({
   const tooltip = useTooltip({ enabled: showTooltip });
 
   // Computed totals and geometry
-  const total = useMemo(() => data.reduce((sum, d) => sum + (Number.isFinite(d.value) ? Math.max(0, d.value) : 0), 0), [data]);
-  const safeTotal = useMemo(() => (total <= 0 ? 1 : total), [total]);
+  const { divisor, scaledTotal } = useMemo(() => {
+    let divisor = 0;
+    for (const d of data) if (Number.isFinite(d.value)) divisor = Math.max(divisor, d.value);
+    const scaledTotal = divisor > 0 ? data.reduce((sum, d) => sum + (Number.isFinite(d.value) && d.value > 0 ? d.value / divisor : 0), 0) : 0;
+    return { divisor, scaledTotal };
+  }, [data]);
 
-  const viewSize = size;
+  const viewSize = Number.isFinite(size) && size > 0 ? size : 360;
   const cx = viewSize / 2;
   const cy = viewSize / 2;
   const outerR = viewSize * 0.45; // padding inside box
-  const innerR = Math.max(0, Math.min(outerR * innerRadiusRatio, outerR - 1));
-  const gap = Math.max(0, Math.min(10, padAngle));
+  const innerR = Math.max(0, Math.min(outerR * (Number.isFinite(innerRadiusRatio) ? innerRadiusRatio : 0), outerR - 1));
+  const gap = (Number.isFinite(padAngle) ? Math.max(0, Math.min(10, padAngle)) : 0);
 
   // Derived slices
   const slices = useMemo(() => {
     let currentAngle = -90; // start at top
     return data.map(d => {
-      const fraction = (Number.isFinite(d.value) ? Math.max(0, d.value) : 0) / safeTotal;
+      const fraction = scaledTotal > 0 && Number.isFinite(d.value) && d.value > 0 ? (d.value / divisor) / scaledTotal : 0;
       const angle = fraction * 360;
-      const start = currentAngle + gap / 2;
-      const end = currentAngle + angle - gap / 2;
+      const sliceGap = fraction === 1 ? 0 : Math.min(gap, angle / 2);
+      const start = currentAngle + sliceGap / 2;
+      const end = currentAngle + angle - sliceGap / 2;
       currentAngle += angle;
       const path = buildArcPath(cx, cy, outerR, innerR, start, end);
       return { datum: d, start, end, fraction, path };
     });
-  }, [data, safeTotal, gap, cx, cy, outerR, innerR]);
+  }, [data, divisor, scaledTotal, gap, cx, cy, outerR, innerR]);
 
   // Legend map for O(1) lookups
   const legendMap = useMemo(() => {

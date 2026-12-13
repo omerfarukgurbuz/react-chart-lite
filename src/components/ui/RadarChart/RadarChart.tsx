@@ -9,20 +9,13 @@ import { RadarAxes } from '../shared/chart/parts/RadarAxes';
 import styles from './RadarChart.module.css';
 import type { RadarChartProps, RadarChartScale, RadarChartSeries, ChartLegendItem } from './RadarChart.types';
 import { polarToCartesian, buildPolygonPath } from '@/utils/geometry';
+import { normalizeScale, calculateNiceScale } from '@/utils/scale';
 import { classNames } from '@/utils/classNames';
 
 // Compute scale if not provided
 const inferScale = (series: readonly RadarChartSeries[], provided?: RadarChartScale): RadarChartScale => {
-  if (provided) return { ...provided };
-  let maxValue = 0;
-  for (const { values } of series) {
-    values.forEach(value => {
-      if (Number.isFinite(value)) maxValue = Math.max(maxValue, value);
-    });
-  }
-  const magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(1, maxValue))));
-  const roundedMax = Math.ceil(maxValue / magnitude) * magnitude || 10;
-  return { min: 0, max: roundedMax, intervals: 5, formatter: (v: number) => v.toString() };
+  if (provided) return normalizeScale(provided);
+  return calculateNiceScale(series.flatMap(s => s.values));
 };
 
 const valueToRadius = (value: number, scale: RadarChartScale, maxRadius: number) => {
@@ -63,7 +56,7 @@ function RadarChart({
   const tooltip = useTooltip({ enabled: showTooltip });
 
   // Layout
-  const viewSize = size;
+  const viewSize = Number.isFinite(size) && size > 0 ? size : 360;
   const center = viewSize / 2;
   const maxRadius = center * 0.8;
 
@@ -147,11 +140,13 @@ function RadarChart({
 
               {series.map((s, sIdx) => {
                 const points = axes.map((_, idx) => {
-                  const value = s.values[idx] ?? 0;
+                  const value = s.values[idx];
+                  if (!Number.isFinite(value)) return null;
                   const r = valueToRadius(value, resolvedScale, maxRadius);
                   return polarToCartesian(center, center, r, -90 + idx * angleStep);
                 });
-                const path = buildPolygonPath(points);
+                const validPoints = points.filter((point): point is NonNullable<typeof point> => point !== null);
+                const path = validPoints.length === axes.length && axes.length >= 3 ? buildPolygonPath(validPoints) : '';
                 const legend = legendMap.get(s.legendId);
                 const color = legend?.color || '#888888';
                 const seriesFillOpacity = legend?.fillOpacity ?? fillOpacity;
@@ -159,7 +154,7 @@ function RadarChart({
                 const isDimmed = hoveredLegendId !== null && s.legendId !== hoveredLegendId;
                 return (
                   <g key={sIdx} aria-label={label}>
-                    <path
+                    {path && <path
                       d={path}
                       fill={color}
                       fillOpacity={seriesFillOpacity}
@@ -174,9 +169,10 @@ function RadarChart({
                       onMouseLeave={handleLeave}
                       onFocus={handleFocus}
                       onBlur={handleBlur}
-                    />
+                    />}
                     {points.map((p, pIdx) => {
-                      const valueText = `${label}: ${series[sIdx].values[pIdx] ?? 0}`;
+                      if (!p) return null;
+                      const valueText = `${label} — ${axes[pIdx]}: ${s.values[pIdx]}`;
                       return (
                         <circle
                           key={`p-${pIdx}`}

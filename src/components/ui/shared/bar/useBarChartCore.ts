@@ -1,5 +1,5 @@
 import React from 'react';
-import { calculateNiceScale, getGridLines } from '@/utils/scale';
+import { calculateNiceScale, getGridLines, normalizeScale, valuePercentage } from '@/utils/scale';
 import { useTooltip } from '@/hooks/useTooltip';
 import type { ChartScale } from '@/utils/scale';
 import type { BarLike, LegendLike, UseBarChartCoreParams, UseBarChartCoreReturn } from './useBarChartCore.types';
@@ -18,7 +18,7 @@ export function useBarChartCore<B extends BarLike = BarLike>(params: UseBarChart
   const calculatedScale: ChartScale = React.useMemo(() => {
     if (scale) {
       // Return a stable clone only when scale changes
-      return { ...scale };
+      return normalizeScale(scale);
     }
     const values = data.flatMap(item => item.bars.map(b => b.value));
     if (additionalScaleValues) {
@@ -30,10 +30,7 @@ export function useBarChartCore<B extends BarLike = BarLike>(params: UseBarChart
   const gridLines = React.useMemo(() => getGridLines(calculatedScale), [calculatedScale]);
 
   const getValuePercentage = React.useCallback((value: number) => {
-    const { min, max } = calculatedScale;
-    if (!Number.isFinite(value)) return 0;
-    const pct = ((value - min) / (max - min || 1)) * 100;
-    return Math.max(0, Math.min(100, pct));
+    return valuePercentage(value, calculatedScale);
   }, [calculatedScale]);
 
   // Tooltip
