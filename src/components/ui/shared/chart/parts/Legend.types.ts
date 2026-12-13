@@ -8,6 +8,7 @@ export type SharedLineLegendItem = {
 };
 
 export type LegendProps = {
+	unstyled?: boolean;
 	variant: LegendVariant;
 	show: boolean;
 	items: ReadonlyArray<SharedLegendItem>;

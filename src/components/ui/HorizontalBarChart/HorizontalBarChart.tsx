@@ -238,7 +238,7 @@ function HorizontalBarChart({
   return (
     <div className={containerClasses} id={chartId} style={style}>
       {/* Chart header with title, subtitle, and icon */}
-      <ChartHeader 
+      <ChartHeader unstyled={unstyled} 
         variant="horizontal" 
         iconSrc={iconSrc} 
         title={title} 
@@ -248,7 +248,7 @@ function HorizontalBarChart({
       <div className={unstyled ? classes?.container : classNames(styles.chart__container, classes?.container)}>
         <div className={unstyled ? classes?.body : classNames(styles.chart__body, classes?.body)} ref={bodyRef}>
           {/* Background grid lines */}
-          <ValueGrid
+          <ValueGrid unstyled={unstyled}
             variant="horizontalBar"
             orientation="vertical"
             show={showGrid && showValueGrid}
@@ -322,7 +322,7 @@ function HorizontalBarChart({
       </div>
 
       {/* Chart legend */}
-      <SharedLegend
+      <SharedLegend unstyled={unstyled}
         variant="horizontal"
         show={showLegend}
         items={legends}

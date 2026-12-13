@@ -1,4 +1,5 @@
 export type CategoryGridProps = {
+	unstyled?: boolean;
 	show: boolean;
 	categoryCount: number;
 	categorySpacing: number;

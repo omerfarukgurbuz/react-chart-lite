@@ -108,13 +108,13 @@ function RadarChart({
 
   return (
     <div className={containerClasses} id={chartId} style={style}>
-      <ChartHeader variant="radar" iconSrc={iconSrc} title={title} subtitle={subtitle} />
+      <ChartHeader unstyled={unstyled} variant="radar" iconSrc={iconSrc} title={title} subtitle={subtitle} />
       <div className={unstyled ? classes?.container : classNames(styles.radar__container, classes?.container)}>
         <div className={unstyled ? classes?.svgWrap : classNames(styles.radar__svgWrap, classes?.svgWrap)} ref={svgWrapRef}>
           <div className={unstyled ? classes?.square : classNames(styles.radar__square, classes?.square)}>
             <svg className={unstyled ? classes?.svg : classNames(styles.radar__svg, classes?.svg)} viewBox={`0 0 ${viewSize} ${viewSize}`} aria-label="Radar chart">
-              <RadarGrid show={showGrid} gridLevels={gridLevels} />
-              <RadarAxes show={showAxes} center={center} endpoints={axisEndpoints} />
+              <RadarGrid unstyled={unstyled} show={showGrid} gridLevels={gridLevels} />
+              <RadarAxes unstyled={unstyled} show={showAxes} center={center} endpoints={axisEndpoints} />
 
               {series.map((s, sIdx) => {
                 const points = axes.map((_, idx) => {
@@ -206,7 +206,7 @@ function RadarChart({
           </div>
         </div>
       </div>
-      <SharedLegend variant="radar" show={showLegend} items={legends} onEnter={(id) => setHoveredLegendId(id)} onLeave={() => setHoveredLegendId(null)} />
+      <SharedLegend unstyled={unstyled} variant="radar" show={showLegend} items={legends} onEnter={(id) => setHoveredLegendId(id)} onLeave={() => setHoveredLegendId(null)} />
     </div>
   );
 }

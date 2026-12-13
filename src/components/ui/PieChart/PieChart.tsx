@@ -89,7 +89,7 @@ function PieChart({
 
   return (
     <div className={containerClasses} id={chartId} style={style}>
-      <ChartHeader
+      <ChartHeader unstyled={unstyled}
         variant="pie"
         iconSrc={iconSrc}
         title={title}
@@ -167,7 +167,7 @@ function PieChart({
           {showTooltip && <ChartTooltip tooltip={tooltip} className={unstyled ? classes?.tooltip : classNames(styles.pie__tooltip, classes?.tooltip)} />}
         </div>
       </div>
-      <SharedLegend
+      <SharedLegend unstyled={unstyled}
         variant="pie"
         show={showLegend}
         items={legends}

@@ -157,12 +157,12 @@ function VerticalBarChart({
 
   return (
     <div className={unstyled ? classNames(className, classes?.root) : containerClasses} id={chartId} style={style}>
-      <ChartHeader variant="vertical" iconSrc={iconSrc} title={title} subtitle={subtitle} />
+      <ChartHeader unstyled={unstyled} variant="vertical" iconSrc={iconSrc} title={title} subtitle={subtitle} />
 
       <div className={unstyled ? classes?.container : classNames(styles.chart__container, classes?.container)}>
         <div className={unstyled ? classes?.body : classNames(styles.chart__body, classes?.body)}>
-          <ValueGrid variant="verticalBar" orientation="horizontal" show={showGrid && showValueGrid} gridLines={gridLines} formatter={calculatedScale.formatter} />
-          <CategoryGrid show={showGrid && showCategoryGrid} categoryCount={data.length} categorySpacing={categorySpacing} showBaselineAxis={showBaselineAxisResolved} showLeftAxis={showLeftAxisResolved} />
+          <ValueGrid unstyled={unstyled} variant="verticalBar" orientation="horizontal" show={showGrid && showValueGrid} gridLines={gridLines} formatter={calculatedScale.formatter} />
+          <CategoryGrid unstyled={unstyled} show={showGrid && showCategoryGrid} categoryCount={data.length} categorySpacing={categorySpacing} showBaselineAxis={showBaselineAxisResolved} showLeftAxis={showLeftAxisResolved} />
 
           <div
             ref={columnsRef}
@@ -215,7 +215,7 @@ function VerticalBarChart({
         {renderXLabels(data, categorySpacing, unstyled, classes)}
       </div>
 
-      <SharedLegend
+      <SharedLegend unstyled={unstyled}
         variant="vertical"
         show={showLegend}
         items={barLegends}

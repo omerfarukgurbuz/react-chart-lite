@@ -15,18 +15,18 @@ const variantToStyles = {
 	},
 } as const;
 
-export function ValueGrid({ variant, orientation, show, gridLines, formatter }: ValueGridProps) {
+export function ValueGrid({ variant, orientation, show, gridLines, formatter, unstyled = false }: ValueGridProps) {
 	if (!show) return null;
 	const s = variantToStyles[variant];
 	return (
-		<div className={s.wrap} aria-hidden="true">
+		<div className={unstyled ? undefined : s.wrap} aria-hidden="true">
 			{gridLines.map((line, index) => (
 				<div
 					key={index}
-					className={s.line}
+					className={unstyled ? undefined : s.line}
 					style={orientation === 'horizontal' ? { bottom: `${line.position}%` } : { left: `${line.position}%` }}
 				>
-					<span className={s.label}>
+					<span className={unstyled ? undefined : s.label}>
 						{formatter ? formatter(line.value) : Number(line.value).toFixed(1)}
 					</span>
 				</div>
