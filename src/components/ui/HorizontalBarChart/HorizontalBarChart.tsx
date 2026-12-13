@@ -8,6 +8,7 @@ import styles from './HorizontalBarChart.module.css';
 import type { HorizontalBarChartProps, ChartBar } from './HorizontalBarChart.types';
 import { useBarChartCore } from '../shared/bar/useBarChartCore';
 import { getBarGeometry } from '@/utils/scale';
+import { ChartTooltip } from '../shared/chart/parts/ChartTooltip';
 import { classNames } from '@/utils/classNames';
 
 /** classNames moved to '@/utils/classNames' */
@@ -30,7 +31,7 @@ const createBarStyles = (
     height: `${barHeight}px`,
     backgroundColor: color,
     animationDuration: animated ? `${animationDuration}ms` : '0ms',
-    animationDelay: animated ? `${(categoryIndex * 100) + (barIndex * 50)}ms` : '0ms',
+    animationDelay: animated ? `${Math.min(300, categoryIndex * 100 + barIndex * 50)}ms` : '0ms',
   };
 
   return animated
@@ -338,16 +339,7 @@ function HorizontalBarChart({
           </div>
 
           {/* Interactive tooltip */}
-          {showTooltip && tooltip.state.visible && (
-            <div 
-              className={unstyled ? classes?.tooltip : classNames(styles.chart__tooltip, classes?.tooltip)} 
-              style={{ left: tooltip.state.x, top: tooltip.state.y }} 
-              role="status" 
-              aria-live="polite"
-            >
-              {tooltip.state.content}
-            </div>
-          )}
+          {showTooltip && <ChartTooltip tooltip={tooltip} className={unstyled ? classes?.tooltip : classNames(styles.chart__tooltip, classes?.tooltip)} />}
         </div>
       </div>
 

@@ -114,4 +114,13 @@ describe('chart rendering regressions', () => {
     expect(markup.match(/<circle\b/g)).toHaveLength(1);
     expect(markup).not.toMatch(/<path\b/);
   });
+  it('caps staggered animation delay for large datasets', () => {
+    const props = { data: Array.from({ length: 100 }, (_, i) => ({ category: String(i), bars: [{ value: 10, legendId: 'bar' }] })), legends };
+    for (const Component of [HorizontalBarChart, VerticalBarChart] as const) {
+      const markup = renderToStaticMarkup(createElement(Component as typeof VerticalBarChart, props));
+      const delays = Array.from(markup.matchAll(/animation-delay:(\d+)ms/g), match => Number(match[1]));
+      expect(delays).toHaveLength(100);
+      expect(Math.max(...delays)).toBe(300);
+    }
+  });
 });

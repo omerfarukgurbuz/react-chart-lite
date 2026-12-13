@@ -8,7 +8,9 @@ export type TooltipState = {
 };
 
 export type TooltipApi = {
-	state: TooltipState;
+	getSnapshot: () => TooltipState;
+	getServerSnapshot: () => TooltipState;
+	subscribe: (listener: () => void) => () => void;
 	showAtEvent: (
 		evt: React.MouseEvent,
 		content: string,

@@ -10,6 +10,7 @@ import styles from './RadarChart.module.css';
 import type { RadarChartProps, RadarChartScale, RadarChartSeries, ChartLegendItem } from './RadarChart.types';
 import { polarToCartesian, buildPolygonPath } from '@/utils/geometry';
 import { normalizeScale, calculateNiceScale } from '@/utils/scale';
+import { ChartTooltip } from '../shared/chart/parts/ChartTooltip';
 import { classNames } from '@/utils/classNames';
 
 // Compute scale if not provided
@@ -224,9 +225,7 @@ function RadarChart({
                 </g>
               )}
             </svg>
-            {showTooltip && tooltip.state.visible && (
-              <div className={unstyled ? classes?.tooltip : classNames(styles.radar__tooltip, classes?.tooltip)} style={{ left: tooltip.state.x, top: tooltip.state.y }} role="status" aria-live="polite">{tooltip.state.content}</div>
-            )}
+            {showTooltip && <ChartTooltip tooltip={tooltip} className={unstyled ? classes?.tooltip : classNames(styles.radar__tooltip, classes?.tooltip)} />}
           </div>
         </div>
       </div>

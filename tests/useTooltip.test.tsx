@@ -38,9 +38,9 @@ describe('useTooltip hook', () => {
       await act(async () => {
         current!.api.showAtEvent({ clientX: 190, clientY: 95 } as React.MouseEvent, 'Hello', el);
       });
-      expect(current.api.state).toEqual({ visible: true, content: 'Hello', x: 192, y: 92 });
+      expect(current.api.getSnapshot()).toEqual({ visible: true, content: 'Hello', x: 192, y: 92 });
       await act(async () => { current!.api.hide(); });
-      expect(current.api.state.visible).toBe(false);
+      expect(current.api.getSnapshot().visible).toBe(false);
     } finally {
       try {
         await act(async () => { root.unmount(); });
