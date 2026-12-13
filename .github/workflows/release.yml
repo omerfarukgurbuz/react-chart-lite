@@ -47,7 +47,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
       - name: Verify npm CLI supports trusted publishing
         run: |
@@ -63,7 +62,8 @@ jobs:
       - name: Verify release
         run: npm run check
       - name: Publish verified build using npm trusted publishing
-        run: npm publish --access public --ignore-scripts --provenance
+        # npm obtains OIDC credentials itself. Do not create an .npmrc with an unresolved NODE_AUTH_TOKEN.
+        run: npm publish --registry=https://registry.npmjs.org --access public --ignore-scripts --provenance
   verify:
     needs: [prepare, publish]
     if: ${{ !cancelled() && needs.prepare.result == 'success' && (needs.publish.result == 'success' || (needs.prepare.outputs.mode == 'verify-only' && needs.publish.result == 'skipped')) }}

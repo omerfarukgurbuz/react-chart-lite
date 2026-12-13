@@ -2,5 +2,6 @@
   "version": "2.1.0",
   "previousLatest": "2.0.1",
   "authentication": "oidc",
-  "mode": "publish"
+  "mode": "publish",
+  "retryReason": "dependency-install-failed-before-publish"
 }
