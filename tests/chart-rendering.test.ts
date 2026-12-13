@@ -123,4 +123,11 @@ describe('chart rendering regressions', () => {
       expect(Math.max(...delays)).toBe(300);
     }
   });
+  it('omits shared default CSS classes for unstyled charts', () => {
+    for (const Component of [HorizontalBarChart, VerticalBarChart] as const) {
+      const markup = renderToStaticMarkup(createElement(Component as typeof VerticalBarChart, { data, legends, unstyled: true, title: 'Title', showCategoryGrid: true }));
+      expect(markup).not.toMatch(/class="[^"]+"/);
+      expect(markup).toContain('tabindex="0"');
+    }
+  });
 });
