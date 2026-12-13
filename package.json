@@ -68,7 +68,8 @@
     "prepack": "npm run build",
     "setup:test": "npm install --no-save --package-lock=false --no-audit --no-fund react@19.1.1 react-dom@19.1.1 jsdom@26.1.0",
     "check": "npm run type-check && npm test && npm run build && npm run check:package",
-    "check:package": "node scripts/check-package.cjs"
+    "check:package": "node scripts/check-package.cjs",
+    "check:consumer": "npm run build && node scripts/check-next-consumer.cjs"
   },
   "exports": {
     ".": {
