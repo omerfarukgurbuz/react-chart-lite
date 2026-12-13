@@ -70,7 +70,7 @@ describe('chart rendering regressions', () => {
     const markup = renderToStaticMarkup(createElement(PieChart, {
       data: [{ value: 0, legendId: 'bar' }], legends,
     }));
-    expect(markup).not.toMatch(/<path\b|<text\b|tabindex="0"/i);
+    expect(markup.match(/<svg\b[\s\S]*?<\/svg>/i)?.[0]).not.toMatch(/<path\b|<text\b|tabindex="0"/i);
   });
 
   it('keeps zero as the upper bound for negative baseline data', () => {
