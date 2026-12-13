@@ -1,0 +1,106 @@
+.horizontalGrid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  left: var(--label-col-width, 42px);
+  right: 0;
+  border-bottom: var(--rcl-grid-bottom-width, 1px) solid var(--rcl-grid-bottom-color, #e5e7eb);
+}
+
+.horizontalLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px var(--rcl-grid-line-style, dashed) var(--border-color, var(--rcl-border-color, #bec1c6));
+}
+
+.horizontalLine:first-child {
+  border-left-style: var(--rcl-grid-line-style, solid);
+}
+
+.horizontalLabel {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  line-height: 100%;
+  color: var(--rcl-text-muted, #3a3e44);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verticalGrid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  left: -0.5rem;
+}
+
+.verticalLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px var(--rcl-grid-line-style, dashed) var(--border-color, var(--rcl-border-color, #bec1c6));
+  width: 100%;
+}
+
+.verticalLine:first-child {
+  border-top-style: var(--rcl-grid-line-style, solid);
+}
+
+.verticalLabel {
+  position: absolute;
+  left: -34px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  line-height: 100%;
+  color: var(--rcl-text-muted, #3a3e44);
+  text-align: end;
+  width: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.categoryGrid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  margin-left: 0;
+  margin-right: 0;
+  pointer-events: none;
+}
+
+.categoryColumn {
+  flex: 1 1 0%;
+  min-width: 0;
+  display: flex;
+}
+
+.categoryLine {
+  width: 0;
+  height: 100%;
+  border-right: 1px var(--rcl-grid-line-style, dashed) var(--border-color, var(--rcl-border-color, #bec1c6));
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.categoryBaseline {
+  border-bottom: 1px solid var(--border-color, var(--rcl-border-color, #bec1c6));
+}
+
+.categoryLeftAxis {
+  border-left: 1px solid var(--border-color, var(--rcl-border-color, #bec1c6));
+}
+
+
+.horizontalGrid::before { content: var(--rcl-grid-left-content, none); position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-left: 1px solid var(--border-color, var(--rcl-border-color, #bec1c6)); }
+.radarGrid { color: var(--rcl-border-color, #bec1c6); }
+.radarLine { stroke-dasharray: var(--rcl-radar-grid-dasharray, none); }

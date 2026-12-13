@@ -74,14 +74,6 @@
   height: 100%;
 }
 
-.radar__grid {
-  color: var(--rcl-border-color, #bec1c6);
-}
-.radar__grid-level {
-}
-.radar__axis {
-  stroke: var(--rcl-border-color, #bec1c6);
-}
 .radar__axisLabel {
   position: absolute;
   font-size: 10px;
@@ -126,30 +118,8 @@
   transition: opacity 150ms ease-in-out;
 }
 
-.radar--grid-solid .radar__grid-level {
-  stroke: var(--rcl-border-color, #bec1c6);
-}
-.radar--grid-solid .radar__axis {
-  stroke: var(--rcl-border-color, #bec1c6);
-}
 
-.radar--grid-dashed .radar__grid-level {
-  stroke: var(--rcl-border-color, #bec1c6);
-  stroke-dasharray: 4 4;
-}
-.radar--grid-dashed .radar__axis {
-  stroke: var(--rcl-border-color, #bec1c6);
-  stroke-dasharray: 4 4;
-}
 
-.radar--grid-dotted .radar__grid-level {
-  stroke: var(--rcl-border-color, #bec1c6);
-  stroke-dasharray: 1 4;
-}
-.radar--grid-dotted .radar__axis {
-  stroke: var(--rcl-border-color, #bec1c6);
-  stroke-dasharray: 1 4;
-}
 
 .radar__tooltip {
   position: absolute;
@@ -173,3 +143,7 @@
   .radar__legend-label { font-size: 0.875rem; }
   .radar__tooltip { font-size: 0.75rem; }
 }
+
+.radar--grid-solid { --rcl-radar-grid-dasharray: none; }
+.radar--grid-dashed { --rcl-radar-grid-dasharray: 4 4; }
+.radar--grid-dotted { --rcl-radar-grid-dasharray: 1 4; }

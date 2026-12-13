@@ -94,42 +94,8 @@
   position: relative;
 }
 
-.chart__grid {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  pointer-events: none;
-  left: var(--label-col-width);
-  right: 0;
-  border-bottom: 1px solid var(--rcl-grid-bottom-color, #e5e7eb);
-}
-.chart__grid-line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  border-left: 1px dashed var(--border-color);
-}
-.chart__grid-line:first-child {
-  border-left-style: solid;
-}
-.chart__grid-label {
-  position: absolute;
-  bottom: -22px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 10px;
-  line-height: 100%;
-  color: var(--rcl-text-muted, #3a3e44);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* Grid style variants */
-.chart--grid-solid .chart__grid-line { border-left-style: solid; }
-.chart--grid-dashed .chart__grid-line { border-left-style: dashed; }
-.chart--grid-dotted .chart__grid-line { border-left-style: dotted; }
 
 .chart__rows {
   position: relative;
@@ -176,16 +142,6 @@
 .chart--grid-dotted .chart__row::before { border-top-style: dotted; }
 
 /* Apsis/Ordinat toggles */
-.chart--no-apsis .chart__grid { border-bottom: 0; }
-.chart--ordinat .chart__grid::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  border-left: 1px solid var(--border-color);
-}
 
 .chart__bar-wrapper {
   position: relative;
@@ -243,7 +199,7 @@
   .chart__subtitle { font-size: 0.75rem; }
   .chart__legend-color { width: 1rem; height: 1rem; }
   .chart__legend-label { font-size: 0.875rem; }
-  .chart__grid { border-bottom-color: var(--rcl-grid-bottom-color, #e5e7eb); }
+
   .chart__tooltip { font-size: 0.75rem; }
 }
 
@@ -253,3 +209,10 @@
 }
 
 .chart__bar:focus-visible { outline: 2px solid var(--rcl-text-primary, #1b1b1b); outline-offset: 2px; }
+
+.chart--grid-solid { --rcl-grid-line-style: solid; }
+.chart--grid-dashed { --rcl-grid-line-style: dashed; }
+.chart--grid-dotted { --rcl-grid-line-style: dotted; }
+
+.chart--no-apsis { --rcl-grid-bottom-width: 0px; }
+.chart--ordinat { --rcl-grid-left-content: ''; }

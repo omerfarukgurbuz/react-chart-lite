@@ -1,17 +1,16 @@
-import stylesV from '@/components/ui/VerticalBarChart/VerticalBarChart.module.css';
-import stylesH from '@/components/ui/HorizontalBarChart/HorizontalBarChart.module.css';
+import styles from './ChartGrid.module.css';
 import type { ValueGridProps } from './ValueGrid.types';
 
 const variantToStyles = {
 	verticalBar: {
-		wrap: stylesV.chart__grid,
-		line: stylesV['chart__grid-line'],
-		label: stylesV['chart__grid-label'],
+		wrap: styles.verticalGrid,
+		line: styles.verticalLine,
+		label: styles.verticalLabel,
 	},
 	horizontalBar: {
-		wrap: stylesH.chart__grid,
-		line: stylesH['chart__grid-line'],
-		label: stylesH['chart__grid-label'],
+		wrap: styles.horizontalGrid,
+		line: styles.horizontalLine,
+		label: styles.horizontalLabel,
 	},
 } as const;
 
