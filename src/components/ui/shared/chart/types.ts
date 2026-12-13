@@ -12,6 +12,8 @@ export type ChartLegendItem = {
 
 // Minimal bar datum used by bar-like charts; optional label for flexibility
 export type BarDatum = {
+  /** Optional stable identity, unique within its category. */
+  id?: string;
   value: number;
   legendId: string;
   tooltip?: string;

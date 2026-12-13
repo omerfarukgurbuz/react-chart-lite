@@ -1,4 +1,5 @@
 'use client';
+import { identityKey, mapWithStableKeys } from '@/utils/stableKeys';
 
 import React, { useState, useRef, useMemo, useId } from 'react';
 import { useTooltip } from '@/hooks/useTooltip';
@@ -58,7 +59,7 @@ function PieChart({
   // Derived slices
   const slices = useMemo(() => {
     let currentAngle = -90; // start at top
-    return data.map(d => {
+    return mapWithStableKeys(data, d => identityKey(d.id, d.legendId), (d, _index, key) => {
       const fraction = scaledTotal > 0 && Number.isFinite(d.value) && d.value > 0 ? (d.value / divisor) / scaledTotal : 0;
       const angle = fraction * 360;
       const sliceGap = fraction === 1 ? 0 : Math.min(gap, angle / 2);
@@ -66,7 +67,7 @@ function PieChart({
       const end = currentAngle + angle - sliceGap / 2;
       currentAngle += angle;
       const path = buildArcPath(cx, cy, outerR, innerR, start, end);
-      return { datum: d, start, end, fraction, path };
+      return { key, datum: d, start, end, fraction, path };
     });
   }, [data, divisor, scaledTotal, gap, cx, cy, outerR, innerR]);
 
@@ -103,7 +104,7 @@ function PieChart({
             aria-label="Pie chart"
           >
             <g>
-              {slices.map((s, idx) => {
+              {slices.map(s => {
                 if (!s.path) return null;
                 const legend = legendMap.get(s.datum.legendId);
                 const fill = legend?.color || '#999999';
@@ -113,7 +114,7 @@ function PieChart({
                 const titleText = `${label}: ${percent}%`;
                 return (
                   <path
-                    key={idx}
+                    key={s.key}
                     d={s.path}
                     fill={fill}
                     aria-label={`${label}: ${(s.fraction * 100).toFixed(1)}%`}
@@ -136,7 +137,7 @@ function PieChart({
 
             {showLabels && (
               <g>
-                {slices.map((s, idx) => {
+                {slices.map(s => {
                   if (!s.path) return null;
                   const legend = legendMap.get(s.datum.legendId);
                   const legendLabel = legend?.label || s.datum.legendId;
@@ -150,7 +151,7 @@ function PieChart({
                     : `${Math.round(s.fraction * 100)}%`;
                   return (
                     <text
-                      key={`lbl-${idx}`}
+                      key={s.key}
                       x={px}
                       y={py}
                       textAnchor="middle"

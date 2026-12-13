@@ -245,7 +245,7 @@ export const hasChartDataChanged = (
     const newItem = newData[i];
 
     if (prevItem === newItem) continue;
-    if (prevItem.category !== newItem.category) return true;
+    if (prevItem.id !== newItem.id || prevItem.category !== newItem.category) return true;
     if (prevItem.bars.length !== newItem.bars.length) return true;
 
     for (let j = 0; j < prevItem.bars.length; j++) {
@@ -253,6 +253,7 @@ export const hasChartDataChanged = (
       const newBar = newItem.bars[j];
 
       if (
+        prevBar.id !== newBar.id ||
         !Object.is(prevBar.value, newBar.value) ||
         prevBar.label !== newBar.label ||
         prevBar.legendId !== newBar.legendId ||
