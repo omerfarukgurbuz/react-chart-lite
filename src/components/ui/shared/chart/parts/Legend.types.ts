@@ -3,6 +3,7 @@ import type { ChartLegendItem } from '@/components/ui/shared/chart/types';
 export type SharedLegendItem = ChartLegendItem;
 
 export type SharedLineLegendItem = {
+	id?: string;
 	legendId: string;
 	dashed?: boolean;
 };

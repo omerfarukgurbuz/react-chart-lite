@@ -1,4 +1,5 @@
 'use client';
+import { identityKey, mapWithStableKeys } from '@/utils/stableKeys';
 
 import React, { useMemo, useCallback } from 'react';
 import { ChartHeader } from '../shared/chart/parts/ChartHeader';
@@ -258,9 +259,9 @@ function HorizontalBarChart({
 
           {/* Chart data rows */}
           <div className={unstyled ? classes?.rows : classNames(styles.chart__rows, classes?.rows)}>
-            {data.map((item, categoryIndex) => (
+            {mapWithStableKeys(data, item => identityKey(item.id, item.category), (item, categoryIndex, categoryKey) => (
               <div 
-                key={`category-${categoryIndex}`}
+                key={categoryKey}
                 className={unstyled ? classes?.row : classNames(styles.chart__row, classes?.row)}
                 style={{ marginBottom: `${categorySpacing}px` }}
               >
@@ -271,7 +272,7 @@ function HorizontalBarChart({
                 
                 {/* Bars container */}
                 <div className={unstyled ? classes?.rowBars : classNames(styles['chart__row-bars'], classes?.rowBars)}>
-                  {item.bars.map((bar, barIndex) => {
+                  {mapWithStableKeys(item.bars, bar => identityKey(bar.id, bar.legendId), (bar, barIndex, barKey) => {
                     const legend = legendMap.get(bar.legendId);
                     const color = legend?.color || '#999999';
                     const { length: width, offset } = getBarGeometry(bar.value, calculatedScale);
@@ -284,7 +285,7 @@ function HorizontalBarChart({
 
                       return (
                         <BarComponent
-                          key={`bar-${categoryIndex}-${barIndex}`}
+                          key={barKey}
                           bar={bar}
                           categoryIndex={categoryIndex}
                           barIndex={barIndex}

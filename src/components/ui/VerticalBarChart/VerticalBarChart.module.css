@@ -108,37 +108,6 @@
   margin-left: var(--label-col-width);
 }
 
-.chart__grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  left: -0.5rem;
-}
-.chart__grid-line {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 0;
-  border-top: 1px dashed var(--border-color);
-  width: 100%;
-}
-.chart__grid-line:first-child {
-  border-top-style: solid;
-}
-.chart__grid-label {
-  position: absolute;
-  left: -34px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 10px;
-  line-height: 100%;
-  color: var(--rcl-text-muted, #3a3e44);
-  text-align: end;
-  width: 28px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 .chart__columns {
   position: relative;
@@ -215,33 +184,6 @@
   overflow: hidden;
 }
 
-.chart__vgrid {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: stretch;
-  margin-left: 0;
-  margin-right: 0;
-  pointer-events: none;
-}
-.chart__vgrid-col {
-  flex: 1 1 0%;
-  min-width: 0;
-  display: flex;
-}
-.chart__vgrid-line {
-  width: 0;
-  height: 100%;
-  border-right: 1px dashed var(--border-color);
-  margin-left: auto;
-  margin-right: auto;
-}
-.chart__vgrid--apsis {
-  border-bottom: 1px solid var(--border-color);
-}
-.chart__vgrid--ordinat {
-  border-left: 1px solid var(--border-color);
-}
 
 .chart__lineLayer {
   position: absolute;
@@ -257,24 +199,6 @@
   pointer-events: auto;
 }
 
-.chart--grid-solid .chart__grid-line {
-  border-top-style: solid;
-}
-.chart--grid-solid .chart__vgrid-line {
-  border-right-style: solid;
-}
-.chart--grid-dashed .chart__grid-line {
-  border-top-style: dashed;
-}
-.chart--grid-dashed .chart__vgrid-line {
-  border-right-style: dashed;
-}
-.chart--grid-dotted .chart__grid-line {
-  border-top-style: dotted;
-}
-.chart--grid-dotted .chart__vgrid-line {
-  border-right-style: dotted;
-}
 
 .chart__tooltip {
   position: absolute;
@@ -316,3 +240,7 @@
 }
 
 .chart__bar:focus-visible { outline: 2px solid var(--rcl-text-primary, #1b1b1b); outline-offset: 2px; }
+
+.chart--grid-solid { --rcl-grid-line-style: solid; }
+.chart--grid-dashed { --rcl-grid-line-style: dashed; }
+.chart--grid-dotted { --rcl-grid-line-style: dotted; }

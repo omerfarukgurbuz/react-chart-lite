@@ -8,6 +8,8 @@ export type RadarChartScale = ChartScale;
 // ChartLegendItem unified in shared types (with optional fillOpacity)
 
 export interface RadarChartSeries {
+	/** Optional stable identity, unique within the chart. */
+	id?: string;
 	/** Values for each axis, in the same order as axes */
 	values: number[];
 	/** Legend id to map color/label/fillOpacity */

@@ -1,4 +1,4 @@
-import stylesV from '@/components/ui/VerticalBarChart/VerticalBarChart.module.css';
+import styles from './ChartGrid.module.css';
 import type { CategoryGridProps } from './CategoryGrid.types';
 import { classNames } from '@/utils/classNames';
 
@@ -7,16 +7,16 @@ export function CategoryGrid({ show, categoryCount, categorySpacing, showBaselin
 	return (
 		<div
 			className={unstyled ? undefined : classNames(
-				stylesV.chart__vgrid,
-				showBaselineAxis && stylesV['chart__vgrid--apsis'],
-				showLeftAxis && stylesV['chart__vgrid--ordinat']
+				styles.categoryGrid,
+				showBaselineAxis && styles.categoryBaseline,
+				showLeftAxis && styles.categoryLeftAxis
 			)}
 			aria-hidden="true"
 			style={{ gap: `${categorySpacing}px` }}
 		>
 			{Array.from({ length: categoryCount }).map((_, index) => (
-				<div key={index} className={unstyled ? undefined : stylesV['chart__vgrid-col']}>
-					<div className={unstyled ? undefined : stylesV['chart__vgrid-line']} />
+				<div key={index} className={unstyled ? undefined : styles.categoryColumn}>
+					<div className={unstyled ? undefined : styles.categoryLine} />
 				</div>
 			))}
 		</div>

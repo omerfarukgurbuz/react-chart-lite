@@ -8,6 +8,8 @@ export type VerticalBarChartBar = BarDatum; // keep exported name for API compat
 export type { ChartLegendItem } from '@/components/ui/shared/chart/types';
 
 export interface VerticalBarChartDataItem {
+  /** Optional stable identity, unique within the chart. */
+  id?: string;
   /** Y ekseninde görünecek kategori etiketi */
   category: string;
   /** Bu kategoriye ait bar'lar */
@@ -15,6 +17,8 @@ export interface VerticalBarChartDataItem {
 }
 
 export interface VerticalBarChartLineSeries {
+  /** Optional stable identity, unique within the chart. */
+  id?: string;
   /** Kategoriler ile aynı sırada olacak şekilde değerler dizisi */
   values: ReadonlyArray<number>;
   /** Legend mapping id for color/label */

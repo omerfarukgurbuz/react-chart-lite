@@ -1,4 +1,5 @@
 'use client';
+import { identityKey, stableKeys, mapWithStableKeys } from '@/utils/stableKeys';
 
 import React, { useState, useRef, useMemo, useId } from 'react';
 import { useTooltip } from '@/hooks/useTooltip';
@@ -65,6 +66,7 @@ function RadarChart({
   // Derived scale and related values
   const resolvedScale = useMemo(() => inferScale(series, scale), [series, scale]);
   const axisCount = Math.max(1, axes.length);
+  const axisKeys = useMemo(() => stableKeys(axes, label => label), [axes]);
   const angleStep = 360 / axisCount;
 
   // Container classes
@@ -116,7 +118,7 @@ function RadarChart({
               <RadarGrid unstyled={unstyled} show={showGrid} gridLevels={gridLevels} />
               <RadarAxes unstyled={unstyled} show={showAxes} center={center} endpoints={axisEndpoints} />
 
-              {series.map((s, sIdx) => {
+              {mapWithStableKeys(series, s => identityKey(s.id, s.legendId), (s, _index, seriesKey) => {
                 const points = axes.map((_, idx) => {
                   const value = s.values[idx];
                   if (!Number.isFinite(value)) return null;
@@ -131,7 +133,7 @@ function RadarChart({
                 const label = legend?.label || s.legendId;
                 const isDimmed = hoveredLegendId !== null && s.legendId !== hoveredLegendId;
                 return (
-                  <g key={sIdx} aria-label={label}>
+                  <g key={seriesKey} aria-label={label}>
                     {path && <path
                       d={path}
                       fill={color}
@@ -153,7 +155,7 @@ function RadarChart({
                       const valueText = `${label} — ${axes[pIdx]}: ${s.values[pIdx]}`;
                       return (
                         <circle
-                          key={`p-${pIdx}`}
+                          key={axisKeys[pIdx]}
                           cx={p.x}
                           cy={p.y}
                           r={dotRadius}
@@ -184,7 +186,7 @@ function RadarChart({
                     const lx = end.x + (end.x - center) * (labelOffset / maxRadius);
                     const ly = end.y + (end.y - center) * (labelOffset / maxRadius);
                     return (
-                      <foreignObject key={`axis-label-${idx}`} x={lx - 40} y={ly - 10} width={80} height={20} pointerEvents="none">
+                      <foreignObject key={axisKeys[idx]} x={lx - 40} y={ly - 10} width={80} height={20} pointerEvents="none">
                         <div className={unstyled ? classes?.axisLabel : classNames(styles.radar__axisLabel, classes?.axisLabel)}>{label}</div>
                       </foreignObject>
                     );

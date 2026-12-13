@@ -8,6 +8,8 @@ export type { ChartScale } from '@/utils/scale';
 export type ChartBar = BarDatum; // keep exported name for API compatibility
 
 export interface ChartDataItem {
+  /** Optional stable identity, unique within the chart. */
+  id?: string;
   /** Y ekseninde görünecek kategori etiketi */
   category: string;
   /** Bu kategoriye ait bar'lar */

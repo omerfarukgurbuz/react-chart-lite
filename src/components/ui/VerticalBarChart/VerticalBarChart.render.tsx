@@ -1,3 +1,4 @@
+import { identityKey, stableKeys, mapWithStableKeys } from '@/utils/stableKeys';
 import React from 'react';
 import styles from './VerticalBarChart.module.css';
 import type { VerticalBarChartProps, VerticalBarChartLineSeries, ChartLegendItem } from './VerticalBarChart.types';
@@ -66,7 +67,7 @@ export const renderLineLayer = (
       viewBox={`0 0 ${containerWidth} ${chartHeight}`}
       aria-label="Line series"
     >
-      {lineSeries.map((series, sIdx) => {
+      {mapWithStableKeys(lineSeries, series => identityKey(series.id, series.legendId), (series, _index, seriesKey) => {
         const totalCategories = data.length;
         const groupWidth = computeGroupWidth(containerWidth, totalCategories, categorySpacing);
         const valueToY = createValueToY(chartHeight, 1, getValuePercentage);
@@ -76,6 +77,7 @@ export const renderLineLayer = (
           const value = series.values[idx];
           return Number.isFinite(value) ? { x: categoryCenterX(idx), y: valueToY(value) } : null;
         });
+        const pointKeys = stableKeys(data, item => identityKey(item.id, item.category));
         const d = points.map((p, i) => p ? `${i > 0 && points[i - 1] ? 'L' : 'M'} ${p.x} ${p.y}` : '').filter(Boolean).join(' ');
 
         const legend = legendMap.get(series.legendId);
@@ -83,7 +85,7 @@ export const renderLineLayer = (
         const isDimmed = hoveredLegendId !== null && series.legendId !== hoveredLegendId;
 
         return (
-          <g key={sIdx}>
+          <g key={seriesKey}>
             <path
               d={d}
               stroke={strokeColor}
@@ -102,7 +104,7 @@ export const renderLineLayer = (
 
               return (
                 <circle
-                  key={idx}
+                  key={pointKeys[idx]}
                   cx={p.x}
                   cy={p.y}
                   r={Math.max(1, linePointRadius)}
@@ -146,14 +148,14 @@ export const renderBars = (
   unstyled: boolean,
   classes: VerticalBarChartProps['classes']
 ): React.ReactElement[] => (
-  data.map((item, categoryIndex) => (
+  mapWithStableKeys(data, item => identityKey(item.id, item.category), (item, categoryIndex, categoryKey) => (
     <div
-      key={categoryIndex}
+      key={categoryKey}
       className={unstyled ? classes?.group : classNames(styles.chart__group, classes?.group)}
       style={{ gap: `${barSpacing}px` }}
       aria-label={item.category}
     >
-      {item.bars.map((bar, barIndex) => {
+      {mapWithStableKeys(item.bars, bar => identityKey(bar.id, bar.legendId), (bar, barIndex, barKey) => {
         const { length: height, offset } = getBarGeometry(bar.value, scale);
         const legend = (legendMap as Map<string, ChartLegendItem>).get(bar.legendId);
         const color = legend?.color || '#999999';
@@ -182,7 +184,7 @@ export const renderBars = (
 
         return (
           <button
-            key={barIndex}
+            key={barKey}
             className={
               unstyled
                 ? classNames(classes?.bar)
@@ -220,8 +222,8 @@ export const renderXLabels = (
     className={unstyled ? classes?.xLabels : classNames(styles.chart__xLabels, classes?.xLabels)}
     style={{ gap: `${categorySpacing}px` }}
   >
-    {data.map((item, index) => (
-      <div key={index} className={unstyled ? classes?.xLabel : classNames(styles.chart__xLabel, classes?.xLabel)}>
+    {mapWithStableKeys(data, item => identityKey(item.id, item.category), (item, _index, categoryKey) => (
+      <div key={categoryKey} className={unstyled ? classes?.xLabel : classNames(styles.chart__xLabel, classes?.xLabel)}>
         {item.category}
       </div>
     ))}

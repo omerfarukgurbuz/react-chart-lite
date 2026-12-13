@@ -3,6 +3,8 @@ import type { ChartLegendItem } from '@/components/ui/shared/chart/types';
 export type { ChartLegendItem } from '@/components/ui/shared/chart/types';
 
 export interface PieChartDatum {
+  /** Optional stable identity, unique within the chart. */
+  id?: string;
   /** Numeric value for the slice */
   value: number;
   /** Legend id to resolve color and label */
