@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useMemo, useCallback, useId } from 'react';
+import React, { useState, useRef, useMemo, useId } from 'react';
 import { useTooltip } from '@/hooks/useTooltip';
 import { ChartHeader } from '../shared/chart/parts/ChartHeader';
 import { Legend as SharedLegend } from '../shared/chart/parts/Legend';
@@ -11,6 +11,7 @@ import type { RadarChartProps, RadarChartScale, RadarChartSeries, ChartLegendIte
 import { polarToCartesian, buildPolygonPath } from '@/utils/geometry';
 import { normalizeScale, calculateNiceScale } from '@/utils/scale';
 import { ChartTooltip } from '../shared/chart/parts/ChartTooltip';
+import { useChartTooltipHandlers } from '@/hooks/useChartTooltipHandlers';
 import { classNames } from '@/utils/classNames';
 
 // Compute scale if not provided
@@ -103,31 +104,7 @@ function RadarChart({
 
   const [hoveredLegendId, setHoveredLegendId] = useState<string | null>(null);
 
-  // Tooltip handlers (stable)
-  // Unified hover/focus handlers using data-tooltip to avoid inline closures
-  const handleEnterOrMove = useCallback((evt: React.MouseEvent<SVGElement>) => {
-    const el = evt.currentTarget as Element;
-    const content = el.getAttribute('data-tooltip') || '';
-    if (content) {
-      tooltip.showAtEvent(evt as unknown as React.MouseEvent, content, svgWrapRef.current);
-    }
-  }, [tooltip]);
-
-  const handleLeave = useCallback(() => {
-    tooltip.hide();
-  }, [tooltip]);
-
-  const handleFocus = useCallback((evt: React.FocusEvent<SVGElement>) => {
-    const el = evt.currentTarget as Element;
-    const content = el.getAttribute('data-tooltip') || '';
-    if (content) {
-      tooltip.showAtElement(el, content, svgWrapRef.current);
-    }
-  }, [tooltip]);
-
-  const handleBlur = useCallback(() => {
-    tooltip.hide();
-  }, [tooltip]);
+  const { onMove: handleEnterOrMove, onFocus: handleFocus, onLeave: handleLeave, onBlur: handleBlur } = useChartTooltipHandlers(tooltip, svgWrapRef);
 
   return (
     <div className={containerClasses} id={chartId} style={style}>

@@ -9,6 +9,7 @@ import type { HorizontalBarChartProps, ChartBar } from './HorizontalBarChart.typ
 import { useBarChartCore } from '../shared/bar/useBarChartCore';
 import { getBarGeometry } from '@/utils/scale';
 import { ChartTooltip } from '../shared/chart/parts/ChartTooltip';
+import { useChartTooltipHandlers } from '@/hooks/useChartTooltipHandlers';
 import { classNames } from '@/utils/classNames';
 
 /** classNames moved to '@/utils/classNames' */
@@ -232,30 +233,7 @@ function HorizontalBarChart({
         );
   }, [unstyled, className, classes?.root, animated, gridVariantClass, showGrid, showBaselineAxis, showLeftAxis]);
 
-  // Unified tooltip handlers using data-tooltip
-  const handleEnterOrMove = useCallback((evt: React.MouseEvent<HTMLElement>) => {
-    const el = evt.currentTarget as Element;
-    const content = el.getAttribute('data-tooltip') || '';
-    if (content) {
-      tooltip.showAtEvent(evt as unknown as React.MouseEvent, content, bodyRef.current);
-    }
-  }, [tooltip, bodyRef]);
-
-  const handleLeave = useCallback(() => {
-    tooltip.hide();
-  }, [tooltip]);
-
-  const handleFocus = useCallback((evt: React.FocusEvent<HTMLElement>) => {
-    const el = evt.currentTarget as Element;
-    const content = el.getAttribute('data-tooltip') || '';
-    if (content) {
-      tooltip.showAtElement(el, content, bodyRef.current);
-    }
-  }, [tooltip, bodyRef]);
-
-  const handleBlur = useCallback(() => {
-    tooltip.hide();
-  }, [tooltip]);
+  const { onMove: handleEnterOrMove, onFocus: handleFocus, onLeave: handleLeave, onBlur: handleBlur } = useChartTooltipHandlers(tooltip, bodyRef);
 
   return (
     <div className={containerClasses} id={chartId} style={style}>
