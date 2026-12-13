@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -36,8 +36,18 @@ jobs:
       - name: Check published package and static output
         run: |
           npm --prefix examples/demo-vite ls react-chart-lite --depth=0
+          node -e "const expected=require('./examples/demo-vite/package.json').dependencies['react-chart-lite']; const actual=require('./examples/demo-vite/node_modules/react-chart-lite/package.json').version; if(actual!==expected) throw Error('Expected '+expected+', got '+actual); console.log('Demo package version: '+actual)"
           test -s examples/demo-vite/dist/index.html
           test -d examples/demo-vite/dist/assets
+      - name: Verify published-package demo in Chromium
+        working-directory: examples/demo-vite
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          npm run preview -- --host 127.0.0.1 --port 4173 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node scripts/browser-smoke.mjs
       - name: Checkout current Pages branch
         uses: actions/checkout@v7
         with:
@@ -51,6 +61,7 @@ jobs:
           git -C pages rm -r --ignore-unmatch assets index.html vite.svg
           cp -a examples/demo-vite/dist/. pages/
           printf '%s\n' "$GITHUB_SHA" > pages/source-commit.txt
+          node -p "require('./examples/demo-vite/node_modules/react-chart-lite/package.json').version" > pages/package-version.txt
           touch pages/.nojekyll
           git -C pages add -A
           git -C pages commit -m "deploy: build demo from $GITHUB_SHA"
