@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/LICENSE)
 [![TypeScript](https://img.shields.io/npm/types/react-chart-lite)](https://www.npmjs.com/package/react-chart-lite)
 
-[Live demo](https://omerfarukgurbuz.github.io/react-chart-lite/) · [Run demo locally](examples/demo-vite/README.md) · [Documentation](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md) · [Contributing](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CONTRIBUTING.md) · [Changelog](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CHANGELOG.md)
+[Live demo](https://omerfarukgurbuz.github.io/react-chart-lite/) · [Run demo locally](examples/demo-vite/README.md) · [Documentation](#documentation) · [Contributing](#contributing) · [Releases](https://github.com/omerfarukgurbuz/react-chart-lite/releases)
 
 <img src="https://raw.githubusercontent.com/omerfarukgurbuz/react-chart-lite/main/docs/showcase/overview.png" alt="React Chart Lite: grouped columns with a trend line, horizontal bars, donut and radar charts" width="960" />
 
@@ -131,12 +131,12 @@ export default function App() {
 
 | Component | Reference |
 | --- | --- |
-| `VerticalBarChart` | [Props and line overlays](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md#verticalbarchart) |
-| `HorizontalBarChart` | [Props and grouped data](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md#horizontalbarchart) |
-| `PieChart` | [Props and label formatting](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md#piechart) |
-| `RadarChart` | [Props and axes](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md#radarchart) |
+| `VerticalBarChart` | [VerticalBarChartProps](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/src/components/ui/VerticalBarChart/VerticalBarChart.types.ts) |
+| `HorizontalBarChart` | [HorizontalBarChartProps](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/src/components/ui/HorizontalBarChart/HorizontalBarChart.types.ts) |
+| `PieChart` | [PieChartProps](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/src/components/ui/PieChart/PieChart.types.ts) |
+| `RadarChart` | [RadarChartProps](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/src/components/ui/RadarChart/RadarChart.types.ts) |
 
-For CSS variables, class overrides and shared types, see the [API and styling reference](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/api.md).
+See the [package exports](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/src/index.ts) for all public components and types.
 
 Charts are intended for finite numeric data. Supply a valid scale with `max > min` and a positive integer `intervals` when overriding automatic scaling. Bar charts support signed values and use a zero baseline clamped to the configured domain. Optional stable datum IDs preserve element identity when data is reordered. Provide a text or table alternative where a chart conveys essential information, and verify contrast and accessibility in your application.
 
@@ -159,13 +159,13 @@ npm run setup:examples
 npm run dev:example:local
 ```
 
-For package-mode testing, `npm run dev:example:package` uses the installed npm package. See [CONTRIBUTING.md](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CONTRIBUTING.md) and [the showcase guide](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/showcase/README.md).
+For package-mode testing, `npm run dev:example:package` uses the installed npm package. See [the showcase guide](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/docs/showcase/README.md).
 
 ## Contributing
 
 Contributions are welcome. Start with [open issues](https://github.com/omerfarukgurbuz/react-chart-lite/issues), discuss larger API changes before implementing them, and submit a pull request from a fork. Run the checks and add regression tests where appropriate.
 
-[Contribution guide](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CONTRIBUTING.md) · [Code of conduct](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CODE_OF_CONDUCT.md) · [Security policy](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/SECURITY.md) · [Release guide](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/RELEASING.md)
+[Code of conduct](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/CODE_OF_CONDUCT.md) · [Security policy](https://github.com/omerfarukgurbuz/react-chart-lite/blob/main/SECURITY.md)
 
 ## License
 
